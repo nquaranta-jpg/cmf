@@ -39,14 +39,14 @@ describe("MCP protocol", () => {
     const quote = tools.find((t) => t.name === "get_quote_estimate")!;
     expect(quote.title).toBe("Life Insurance Quote Estimate");
     expect(quote.description).toBe(QUOTE_TOOL_DESCRIPTION);
-    expect(quote.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+    expect(quote.annotations).toEqual({ title: "Life Insurance Quote Estimate", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
     expect(quote.inputSchema.properties).toHaveProperty("age");
     expect(quote.inputSchema.required).toEqual(expect.arrayContaining(["age", "state", "product_type"]));
     expect(quote.inputSchema.properties).not.toHaveProperty("tobacco");
     const book = tools.find((t) => t.name === "book_consultation")!;
     expect(book.title).toBe("Book a Life Insurance Consultation");
     expect(book.description).toBe(BOOK_TOOL_DESCRIPTION);
-    expect(book.annotations).toEqual({ readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true });
+    expect(book.annotations).toEqual({ title: book.title, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true });
     expect(JSON.stringify(book.inputSchema)).not.toMatch(/tobacco/);
     expect(book.inputSchema.required).toEqual(expect.arrayContaining(["first_name", "last_name", "email", "phone", "state", "preferred_start", "consent_to_contact"]));
   });
