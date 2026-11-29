@@ -3,6 +3,14 @@
   "items": [
     {
       "type": "Insight",
+      "category": "Industry",
+      "title": "The Old Order",
+      "summary": "Barnes & Noble tried to block Bezos. Now Amazon blocks AI agents. Why the people afraid of what's coming are the ones hitched to the old order.",
+      "url": "/insights/the-old-order",
+      "date": "2026-11-29"
+    },
+    {
+      "type": "Insight",
       "category": "Markets",
       "title": "Gunboats and GPUs",
       "summary": "Grover Cleveland's cabinet was a JP Morgan org chart. Today the power broker is Silicon Valley, Wall Street is the contractor, and AI could reshape who holds power in five ways.",
