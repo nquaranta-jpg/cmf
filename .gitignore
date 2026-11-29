@@ -28,3 +28,6 @@ deno.lock
 # clasp link to the Apps Script project (not needed in the public repo)
 .clasp.json
 crown-merchant-financial-chatgpt.zip
+
+# Built at deploy time by scripts/build-search-index.mjs
+netlify/functions/lib/search-index.mjs

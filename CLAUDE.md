@@ -33,3 +33,13 @@ separate from the CMF site.
 - Never state facts about licensing, carriers, compensation or programs that
   Nick has not confirmed. Nick is individually licensed in all 50 states.
 - No em dashes in outreach copy.
+
+## Search for agents (Nov 28 2026)
+
+- `GET /.well-known/search?q=` (also `QUERY`/`POST` with a text or `{"q"}` body) returns the site's own pages that match,
+  in Markdown, the same contract as Cloudflare's "Search for Agents" (the site is on Netlify, not Cloudflare). Function
+  `netlify/functions/agent-search.mjs`, logic in `netlify/functions/lib/agentsearch.mjs` (HTML to Markdown, sections, BM25;
+  CMF Launch and careers pages weigh 0.6), index built at deploy by `scripts/build-search-index.mjs` from `sitemap.xml`, the
+  VGLI calculator and `data/insights.json` into `lib/search-index.mjs` (gitignored). Every indexed page carries the
+  `agent:instructions`, `agent:endpoint`, `agent:method` and `agent:documentation` meta tags; a new page added to the sitemap
+  needs them too (the test fails otherwise). Listed in `llms.txt`. Test: `tests/agentsearch.test.ts`.
