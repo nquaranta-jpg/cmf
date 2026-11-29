@@ -2,7 +2,7 @@
   publish = "."
   # Static site, no bundling. check-rates fails the deploy only if
   # RATES_VERIFIED=true while src/mcp/config/rates.json is incomplete.
-  command = "node scripts/check-rates.mjs"
+  command = "node scripts/check-rates.mjs && node scripts/build-search-index.mjs"
 
 # MCP connector function (netlify/functions/mcp.ts) is TypeScript + ESM and
 # imports the MCP SDK, so it needs esbuild. Scoped to this one function so the
@@ -12,6 +12,10 @@
 
 # Task Board MCP server and its every-2-minutes automation (verification,
 # Stripe payouts): TypeScript importing the MCP and Anthropic SDKs.
+# Search for agents (/.well-known/search): imports the index module built by scripts/build-search-index.mjs.
+[functions."agent-search"]
+  node_bundler = "esbuild"
+
 [functions."tasks-mcp"]
   node_bundler = "esbuild"
 
@@ -27,6 +31,13 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Domain proof for the official MCP Registry (server.json, namespace com.crownmerchantfinancial). The registry
+# fetches it as plain text and refuses redirects.
+[[headers]]
+  for = "/.well-known/mcp-registry-auth"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
 
 # Internal dashboards show lead PII. Lock them to same-origin requests so
 # that even if a crafted lead ever slipped script in, it couldn't send data
@@ -48,6 +59,12 @@
 # Netlify applies the first matching redirect.
 [[redirects]]
   from = "/netlify/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/server.json"
   to = "/index.html"
   status = 404
   force = true

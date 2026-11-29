@@ -47,7 +47,7 @@ export function createMcpServer(deps: ServerDeps = {}): McpServer {
       title: QUOTE_TOOL_TITLE,
       description: QUOTE_TOOL_DESCRIPTION,
       inputSchema: quoteInputShape,
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { title: QUOTE_TOOL_TITLE, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (args) => {
       const t0 = Date.now();
@@ -65,7 +65,7 @@ export function createMcpServer(deps: ServerDeps = {}): McpServer {
       title: BOOK_TOOL_TITLE,
       description: BOOK_TOOL_DESCRIPTION,
       inputSchema: bookInputShape,
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: { title: BOOK_TOOL_TITLE, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async (args) => {
       const t0 = Date.now();
