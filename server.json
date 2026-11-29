@@ -4,7 +4,23 @@
   "title": "Crown Merchant Financial",
   "description": "Life insurance estimates for term and final expense, and booking a call with a licensed agent.",
   "websiteUrl": "https://crownmerchantfinancial.com/connect/muse",
-  "version": "1.0.0",
+  "icons": [
+    {
+      "src": "https://crownmerchantfinancial.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    },
+    {
+      "src": "https://crownmerchantfinancial.com/favicon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    }
+  ],
+  "version": "1.0.1",
   "remotes": [
     {
       "type": "streamable-http",
