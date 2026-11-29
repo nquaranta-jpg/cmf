@@ -261,6 +261,11 @@
   status = 200
 
 [[redirects]]
+  from = "/insights/the-old-order"
+  to = "/insights/the-old-order.html"
+  status = 200
+
+[[redirects]]
   from = "/insights/gunboats-and-gpus"
   to = "/insights/gunboats-and-gpus.html"
   status = 200
