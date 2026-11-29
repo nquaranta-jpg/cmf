@@ -32,6 +32,13 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# Domain proof for the official MCP Registry (server.json, namespace com.crownmerchantfinancial). The registry
+# fetches it as plain text and refuses redirects.
+[[headers]]
+  for = "/.well-known/mcp-registry-auth"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
 # Internal dashboards show lead PII. Lock them to same-origin requests so
 # that even if a crafted lead ever slipped script in, it couldn't send data
 # or the PIN anywhere else (no outside fetch, image beacon or frame).
@@ -52,6 +59,12 @@
 # Netlify applies the first matching redirect.
 [[redirects]]
   from = "/netlify/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/server.json"
   to = "/index.html"
   status = 404
   force = true

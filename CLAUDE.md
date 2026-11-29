@@ -43,3 +43,12 @@ separate from the CMF site.
   VGLI calculator and `data/insights.json` into `lib/search-index.mjs` (gitignored). Every indexed page carries the
   `agent:instructions`, `agent:endpoint`, `agent:method` and `agent:documentation` meta tags; a new page added to the sitemap
   needs them too (the test fails otherwise). Listed in `llms.txt`. Test: `tests/agentsearch.test.ts`.
+
+## MCP Registry listing (Nov 28 2026)
+
+- The public connector at `/mcp` is listed in the official MCP Registry as `com.crownmerchantfinancial/life-insurance`
+  (`server.json` at the repo root, not served). Ownership of the domain is proved by `/.well-known/mcp-registry-auth`
+  (an Ed25519 public key); keep that file, or the listing can't be updated. To publish a new version: bump `version`,
+  sign a fresh RFC 3339 UTC timestamp with the matching private key (not stored in the repo; a new key pair can replace
+  the file), POST `{domain, timestamp, signed_timestamp (hex)}` to `https://registry.modelcontextprotocol.io/v0/auth/http`,
+  then POST `server.json` to `/v0/publish` with the returned token.

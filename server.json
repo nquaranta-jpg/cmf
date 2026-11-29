@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.crownmerchantfinancial/life-insurance",
+  "title": "Crown Merchant Financial",
+  "description": "Life insurance estimates for term and final expense, and booking a call with a licensed agent.",
+  "websiteUrl": "https://crownmerchantfinancial.com/connect/muse",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://crownmerchantfinancial.com/mcp"
+    }
+  ]
+}
