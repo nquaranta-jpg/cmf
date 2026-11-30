@@ -63,8 +63,9 @@ function limitFor(body: unknown): LimitName {
   for (const m of msgs) {
     if (m && typeof m === "object" && (m as { method?: string }).method === "tools/call") {
       const tool = (m as { params?: { name?: string } }).params?.name;
-      // start_application emails the applicant a link, so it shares the booking limits.
-      if (tool === "book_consultation" || tool === "start_application") return "book";
+      if (tool === "book_consultation") return "book";
+      // start_application has its own limit and not booking's daily caps: Nya limits starts per email.
+      if (tool === "start_application") name = "start";
       if (tool === "get_quote_estimate" || tool === "quote_term_life") name = "quote";
     }
   }

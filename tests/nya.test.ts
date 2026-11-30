@@ -174,11 +174,11 @@ describe("Netlify handler with Nya tools", () => {
     expect(f.calls[0].url).toBe(`${process.env.NYA_MCP_URL || NYA_DEFAULT_URL}/cmf-chatgpt`);
   });
 
-  it("start_application uses the booking limit (5 per 10 minutes per IP)", async () => {
+  it("start_application has its own limit (20 per 10 minutes per IP), separate from booking", async () => {
     resetRateLimits();
     vi.stubGlobal("fetch", fakeFetch(rpc(NYA_RESULT)).fn);
     const call = () => post({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "start_application", arguments: startArgs() } }, "203.0.113.21");
-    for (let i = 0; i < 5; i++) expect((await call()).status).toBe(200);
+    for (let i = 0; i < 20; i++) expect((await call()).status).toBe(200);
     expect((await call()).status).toBe(429);
   });
 
