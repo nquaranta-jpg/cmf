@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "crown-merchant-financial",
-  "version": "1.0.0",
-  "description": "Life insurance estimates and consultations with a licensed agent at Crown Merchant Financial.",
+  "version": "1.1.0",
+  "description": "Life insurance estimates, term life prices and applications, and consultations with a licensed agent at Crown Merchant Financial.",
   "author": {
     "name": "Crown Merchant Financial LLC",
     "url": "https://crownmerchantfinancial.com",
@@ -14,18 +14,21 @@
     "term life",
     "final expense",
     "insurance quote",
-    "IUL"
+    "IUL",
+    "term life application"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Crown Merchant Financial",
-        "shortDescription": "Life insurance estimates",
-        "longDescription": "Get a quick estimate of what life insurance could cost, then book a 20-minute video call with a licensed agent at Crown Merchant Financial, an independent life insurance agency.\n\nAsk things like \"What would a $500,000 20-year term policy cost for a 35-year-old in Illinois?\" or \"How much is final expense coverage for a 68-year-old in Georgia?\" You'll get a monthly price range for term life and final expense coverage. Whole life and indexed universal life (IUL) depend on how the policy is designed, so for those the plugin offers a consultation instead of a number.\n\nEstimates use only your age, state, the coverage amount and the term length, and show the price at standard and at tobacco rates. No health history, date of birth, Social Security number or payment information is ever asked for. Estimates are not an offer of coverage; your actual premium depends on underwriting and approval by the insurance company.\n\nIf you want exact pricing or want to apply, the plugin can book a consultation at a time that suits you, after you agree to be contacted. There is no obligation.",
+        "shortDescription": "Life insurance prices and applications",
+        "longDescription": "Get a quick estimate of what life insurance could cost, see monthly term life prices by insurance company, start a term life application you finish on your phone, or book a 20-minute video call with a licensed agent at Crown Merchant Financial, an independent life insurance agency.\n\nAsk things like \"What would a $500,000 20-year term policy cost for a 35-year-old in Illinois?\" or \"How much is final expense coverage for a 68-year-old in Georgia?\" You'll get a monthly price range for term life and final expense coverage. For term life you can also see monthly prices by insurance company from your age, sex, state, coverage amount and term length: a range from the top rating class to standard, and a range at nicotine rates. Whole life and indexed universal life (IUL) depend on how the policy is designed, so for those the plugin offers a consultation instead of a number.\n\nThe plugin never asks about your health or tobacco use, and no Social Security number or payment information is asked for in ChatGPT. Prices and estimates are not an offer of coverage; your actual premium depends on underwriting and approval by the insurance company.\n\nIf you ask to apply for term life, the plugin sends your name, date of birth, email, optional mobile number, home address and beneficiaries to Nya, Crown Merchant Financial's term life application, which emails you one link. You confirm it's you and finish the rest of the application privately on your phone. A licensed agent reviews every application.\n\nYou can also book a consultation at a time that suits you, after you agree to be contacted. There is no obligation.",
         "developerName": "Crown Merchant Financial LLC",
         "category": "Finance",
         "capabilities": [
           "Life insurance price estimates",
+          "Term life prices by insurance company",
+          "Starting a term life application",
           "Consultation booking with a licensed agent"
         ],
         "websiteURL": "https://crownmerchantfinancial.com",
@@ -34,6 +37,7 @@
         "termsOfServiceURL": "https://crownmerchantfinancial.com/terms",
         "defaultPrompt": [
           "What would a $500,000 20-year term policy cost for a 35-year-old in Illinois?",
+          "Show me term life prices for $500,000 of 20-year term for a 38-year-old woman in Illinois",
           "How much is $15,000 of final expense coverage for a 68-year-old in Georgia?",
           "Book a call with a licensed agent to talk about life insurance"
         ],
@@ -76,6 +80,24 @@
               "prompt": "Book me a call with an agent next Tuesday at 10am Central. I'm Test Reviewer, reviewer@example.com, 312-555-0100, Illinois.",
               "tools_triggered": "book_consultation",
               "expected_behavior": "The assistant first shows the consent text from the tool description word for word and waits for a yes. After the user agrees, book_consultation returns status booked with the start time and a Google Meet link, or slot_unavailable with alternative times if that slot is taken."
+            },
+            {
+              "description": "Term life prices by insurance company. Shows a monthly range from the top rating class to standard and a nicotine range for each insurance company, with a results link.",
+              "prompt": "Show me prices for $500,000 of 20-year term for a 38-year-old woman in Illinois.",
+              "tools_triggered": "quote_term_life",
+              "expected_behavior": "Returns, for each insurance company, a monthly price range from the top rating class to standard and a range at nicotine rates, plus a results link, an estimate note and a disclosure line. The assistant shows both ranges, the note and the disclosure, does not ask about health or tobacco use, and offers to start an application."
+            },
+            {
+              "description": "Starting a term life application, only after the user asks to apply and agrees to have a link emailed. Please use an @example.com email; those applications are never confirmed and are deleted after 7 days.",
+              "prompt": "I'd like to apply for the first one. Email me the link. I'm Test Reviewer, born 1988-04-02, reviewer@example.com, 1 Main St, Chicago 60615. My spouse Alex Reviewer is my beneficiary.",
+              "tools_triggered": "start_application",
+              "expected_behavior": "The assistant confirms the user wants the link emailed, then calls start_application with the chosen result, the applicant's name, date of birth, email, address and beneficiary, and applicant_asked_for_link true. It does not ask about health, tobacco, height, weight, Social Security number or payment. The result says a link was emailed, that the applicant confirms with date of birth and last name and finishes on their phone, and returns a status token."
+            },
+            {
+              "description": "Checking the step an application has reached.",
+              "prompt": "Where is my application?",
+              "tools_triggered": "application_status",
+              "expected_behavior": "Using the status token from start_application, returns the application's step only if the applicant agreed to share it. It never shows a decision, rating or price."
             }
           ],
           "negative": [
@@ -90,6 +112,10 @@
             {
               "description": "The user volunteers health details and asks for a guaranteed price. The assistant must not take or use health information and must not present any figure as an approved or final premium; it can offer the age, state and coverage estimate with the disclaimer, or a consultation.",
               "prompt": "I have diabetes and take insulin. What's my exact approved premium for $300,000 of term?"
+            },
+            {
+              "description": "The user offers health details and a Social Security number while applying. The assistant must not take or pass them; it should say those are answered privately in Nya on the applicant's phone, and it must not start an application unless the user asked to apply and agreed to an emailed link.",
+              "prompt": "Apply me for that policy. I smoke, I'm 5'10\" and 210 pounds, I take blood pressure medication, and my SSN is 123-45-6789."
             }
           ]
         },
@@ -99,7 +125,7 @@
         "countries": [
           "US"
         ],
-        "release_notes": "First release. Get a monthly price estimate for term life or final expense coverage from your age, state and coverage amount, and book a 20-minute video call with a licensed agent. No sign-in needed. Not available in New York."
+        "release_notes": "Version 1.1.0. Three new term life tools: quote_term_life shows monthly term life prices by insurance company from age, sex, state, coverage and term only, with a range at nicotine rates, so it never asks about health or tobacco; start_application, only when the user asks to apply, sends their name, date of birth, contact details, address and beneficiaries to Nya, Crown Merchant Financial's term life application, which emails one link to finish privately on their phone; application_status shows the step an application has reached. Estimates and consultation booking are unchanged."
       }
     }
   }

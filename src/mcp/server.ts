@@ -1,4 +1,5 @@
-// Builds a fresh McpServer with both CMF tools registered. Called once per
+// Builds a fresh McpServer with CMF's tools registered: get_quote_estimate and book_consultation
+// run here; quote_term_life, start_application and application_status are forwarded to Nya. Called once per
 // request by the Netlify function (stateless mode) and directly by tests.
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -7,16 +8,23 @@ import {
   AGENCY_NAME,
   BOOK_TOOL_DESCRIPTION,
   BOOK_TOOL_TITLE,
+  NYA_QUOTE_TOOL_DESCRIPTION,
+  NYA_QUOTE_TOOL_TITLE,
+  NYA_START_TOOL_DESCRIPTION,
+  NYA_START_TOOL_TITLE,
+  NYA_STATUS_TOOL_DESCRIPTION,
+  NYA_STATUS_TOOL_TITLE,
   QUOTE_TOOL_DESCRIPTION,
   QUOTE_TOOL_TITLE,
 } from "./config/copy.js";
 import { getQuoteEstimate, quoteInputShape, type QuoteDeps } from "./tools/quote.js";
 import { bookConsultation, bookInputShape, type BookDeps } from "./tools/book.js";
+import { callNya, nyaQuoteShape, nyaStartShape, nyaStatusShape, type NyaDeps, type NyaTool } from "./tools/nya.js";
 
 export const SERVER_NAME = "crown-merchant-financial";
 export const SERVER_VERSION = "1.0.0";
 
-export type ServerDeps = { quote?: QuoteDeps; book?: BookDeps; log?: (entry: Record<string, unknown>) => void };
+export type ServerDeps = { quote?: QuoteDeps; book?: BookDeps; nya?: NyaDeps; log?: (entry: Record<string, unknown>) => void };
 
 /** Logs tool name, status, state, and latency only. Never PII, never the secret. */
 function defaultLog(entry: Record<string, unknown>) {
@@ -75,6 +83,49 @@ export function createMcpServer(deps: ServerDeps = {}): McpServer {
       log({ tool: "book_consultation", status, state, ms: Date.now() - t0 });
       return "error" in out ? errResult(out.error) : okResult(out.result);
     },
+  );
+
+  // Nya tools: the SDK parses arguments against these shapes first, so only listed keys are
+  // forwarded. Logs carry the tool name, ok or error, and timing only.
+  const forward = (tool: NyaTool) => async (args: unknown) => {
+    const t0 = Date.now();
+    const res = await callNya(tool, args, deps.nya);
+    log({ tool, status: res.isError ? "error" : "ok", ms: Date.now() - t0 });
+    return res;
+  };
+
+  server.registerTool(
+    "quote_term_life",
+    {
+      title: NYA_QUOTE_TOOL_TITLE,
+      description: NYA_QUOTE_TOOL_DESCRIPTION,
+      inputSchema: nyaQuoteShape,
+      // Not idempotent: Nya keeps an anonymous record of each quote.
+      annotations: { title: NYA_QUOTE_TOOL_TITLE, readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    forward("quote_term_life"),
+  );
+
+  server.registerTool(
+    "start_application",
+    {
+      title: NYA_START_TOOL_TITLE,
+      description: NYA_START_TOOL_DESCRIPTION,
+      inputSchema: nyaStartShape,
+      annotations: { title: NYA_START_TOOL_TITLE, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    },
+    forward("start_application"),
+  );
+
+  server.registerTool(
+    "application_status",
+    {
+      title: NYA_STATUS_TOOL_TITLE,
+      description: NYA_STATUS_TOOL_DESCRIPTION,
+      inputSchema: nyaStatusShape,
+      annotations: { title: NYA_STATUS_TOOL_TITLE, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    forward("application_status"),
   );
 
   return server;

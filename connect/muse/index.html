@@ -8,7 +8,7 @@
     <meta name="agent:documentation" content="https://crownmerchantfinancial.com/llms.txt" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Connect Your AI Assistant | Crown Merchant Financial</title>
-    <meta name="description" content="Crown Merchant Financial offers a hosted MCP connector so AI assistants like ChatGPT and Meta Muse can get a life insurance estimate and book a free consultation with a licensed agent." />
+    <meta name="description" content="Crown Merchant Financial offers a hosted MCP connector so AI assistants like ChatGPT and Meta Muse can get a life insurance estimate, see term life prices, start a term life application, and book a free consultation with a licensed agent." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://crownmerchantfinancial.com/connect/muse" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
@@ -130,7 +130,7 @@
     <section class="connect-hero">
       <span class="pill">For AI assistants</span>
       <h1>Connect Your AI Assistant to Crown Merchant Financial</h1>
-      <p>Ask your assistant for a life insurance estimate and it can pull a real range from us in seconds. If you want exact numbers, it can put a free 20-minute video call with a licensed agent on your calendar.</p>
+      <p>Ask your assistant for a life insurance estimate and it can pull a real range from us in seconds. For term life it can show monthly prices by insurance company and, when you ask, start an application you finish on your phone. If you would rather talk it through, it can put a free 20-minute video call with a licensed agent on your calendar.</p>
     </section>
 
     <main class="connect-wrap">
@@ -149,7 +149,7 @@
       </div>
       <p>Transport: Streamable HTTP, JSON responses, no authentication required. Health check at <code>/mcp/health</code>. In ChatGPT you can skip this and add Crown Merchant Financial from the plugin directory with one tap.</p>
 
-      <h2>The two tools</h2>
+      <h2>The five tools</h2>
       <div class="tool-grid">
         <div class="tool-card">
           <h3>Life Insurance Quote Estimate</h3>
@@ -178,20 +178,58 @@
           </ul>
           <p>This creates a calendar event, sends you a confirmation email, and records the lead so the agent is prepared.</p>
         </div>
+        <div class="tool-card">
+          <h3>Term Life Prices</h3>
+          <code>quote_term_life</code>
+          <p>Returns monthly term life prices from the insurance companies' own rate tables. For each insurance company you see a range from the healthiest rating to standard and a separate range at nicotine rates, plus a link to the full results. It never asks about your health or tobacco use; you read the range that fits. Prices come from Nya, our term life application at apply.crownmerchantfinancial.com.</p>
+          <strong>Collects</strong>
+          <ul>
+            <li>Age</li>
+            <li>Sex</li>
+            <li>State</li>
+            <li>Coverage amount and term length (10, 15, 20, 25, or 30 years)</li>
+          </ul>
+          <p>No name or contact details. Nya keeps an anonymous record of the quote.</p>
+        </div>
+        <div class="tool-card">
+          <h3>Start a Term Life Application</h3>
+          <code>start_application</code>
+          <p>Only when you ask to apply. Your assistant sends the result you picked and your details to Nya, which emails you one link. You confirm it is you with your date of birth and last name, then finish the application in Nya on your phone: the insurance company's questions, payment, and your signature happen there, never in the chat. A licensed agent reviews every application.</p>
+          <strong>Collects</strong>
+          <ul>
+            <li>The result you picked: insurance company, sex, state, coverage, and term</li>
+            <li>First and last name and date of birth</li>
+            <li>Email and, optionally, a mobile phone number</li>
+            <li>Home address</li>
+            <li>Beneficiaries: name and relationship</li>
+          </ul>
+          <p>Nya deletes applications no one confirms after 7 days.</p>
+        </div>
+        <div class="tool-card">
+          <h3>Term Life Application Status</h3>
+          <code>application_status</code>
+          <p>Tells your assistant which step your application has reached, only if you agreed to share it. It never shows a decision, rating, or price.</p>
+          <strong>Collects</strong>
+          <ul>
+            <li>The status token the application tool returned</li>
+          </ul>
+        </div>
       </div>
 
       <h2>What we never collect through the connector</h2>
       <div class="never">
         <ul style="margin-bottom:0;">
-          <li>Health history, medications, height, weight, or medical conditions</li>
-          <li>Social Security number or date of birth</li>
+          <li>Health history, medications, height, weight, medical conditions, or tobacco use</li>
+          <li>Social Security number</li>
           <li>Payment or bank information</li>
-          <li>Anything beyond what the two tools above list</li>
+          <li>Anything beyond what the five tools above list</li>
         </ul>
       </div>
+      <p style="margin-top:1rem;">When you apply for term life, the questions the insurance company needs (including health and nicotine), your Social Security number, and payment are answered privately in Nya on your phone, not through your assistant. See <a href="https://apply.crownmerchantfinancial.com/privacy" target="_blank" rel="noopener">Nya's privacy policy</a> and <a href="https://apply.crownmerchantfinancial.com/terms" target="_blank" rel="noopener">terms</a> for how Nya handles your application.</p>
       <p style="margin-top:1rem;">Where the connector is available: only in states where Crown Merchant Financial holds a license. If you are somewhere else, the tools say so and do not offer a booking.</p>
 
       <h2>Your consent</h2>
+      <p>Your assistant may start a term life application only after you ask it to apply and agree to have a link emailed to you. You confirm it is you and finish the application yourself in Nya.</p>
       <p>Before booking, your assistant shows this text and asks for your agreement:</p>
       <p><em>"I agree that Crown Merchant Financial may contact me by phone, text, and email at the number and address I provided about my life insurance request. Consent is not a condition of purchase. Message and data rates may apply. Reply STOP to opt out of texts."</em></p>
 

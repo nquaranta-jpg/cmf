@@ -39,7 +39,7 @@
     <div class="wrap">
       <a class="back" href="/">&larr; Crown Merchant Financial</a>
       <h1>Privacy Policy</h1>
-      <p class="updated">Effective date: July 2, 2026. Updated September 20, 2026 to cover the AI assistant connector, and November 21, 2026 to cover links in our emails.</p>
+      <p class="updated">Effective date: July 2, 2026. Updated September 20, 2026 to cover the AI assistant connector, November 21, 2026 to cover links in our emails, and November 30, 2026 to cover term life prices and applications through the connector.</p>
 
       <p>Crown Merchant Financial LLC (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;Crown Merchant Financial&rdquo;) operates crownmerchantfinancial.com. This policy explains what information we collect, how we use it, and the choices you have.</p>
 
@@ -93,14 +93,17 @@
       </script>
 
       <h2>AI assistant connector</h2>
-      <!-- DRAFT FOR NICK'S REVIEW (added September 20, 2026 with the Muse connector). -->
-      <p>We offer a connector that lets AI assistants (such as ChatGPT and Meta Muse) request a life insurance estimate and book a consultation with us on your behalf. See <a href="/connect/muse">how it works</a>. When you use it:</p>
+      <!-- DRAFT FOR NICK'S REVIEW (added September 20, 2026 with the Muse connector; term life prices and applications through Nya added November 30, 2026). Have counsel review. -->
+      <p>We offer a connector that lets AI assistants (such as ChatGPT and Meta Muse) request a life insurance estimate, show term life prices, start a term life application, and book a consultation with us on your behalf. See <a href="/connect/muse">how it works</a>. When you use it:</p>
       <ul>
         <li><strong>Estimates:</strong> your assistant sends us age, state, product type, coverage amount, and term length. We calculate a range and return it. We do not store these inputs.</li>
+        <li><strong>Term life prices:</strong> your assistant sends age, sex, state, coverage amount, and term length to Nya, Crown Merchant Financial's term life application at apply.crownmerchantfinancial.com, which returns monthly prices by insurance company. No name or contact details are sent. Nya keeps an anonymous record of the quote.</li>
+        <li><strong>Term life applications:</strong> only after you ask your assistant to apply and agree to have a link emailed to you, it sends Nya the price you picked, your first and last name, date of birth, email, optional mobile phone number, home address, and your beneficiaries' names and relationships. Nya emails you one link. You confirm it is you with your date of birth and last name, then finish the application in Nya on your phone, where the insurance company's questions, payment, and your signature are handled. A licensed agent reviews every application. Nya deletes applications no one confirms after 7 days. Nya's <a href="https://apply.crownmerchantfinancial.com/privacy">privacy policy</a> and <a href="https://apply.crownmerchantfinancial.com/terms">terms</a> explain how it handles your application.</li>
+        <li><strong>Application status:</strong> your assistant can ask Nya which step an application it started has reached, only if you agreed to share that. It never receives a decision, rating, or price.</li>
         <li><strong>Bookings:</strong> after you agree to our consent text, your assistant sends us your first and last name, email, phone number, state, preferred time, and optionally the estimate you received, your monthly budget, and whether you are the decision maker.</li>
-        <li><strong>What we never collect through the connector:</strong> health history, medications, height or weight, Social Security number, date of birth, or payment information.</li>
-        <li><strong>Where it goes:</strong> booking details are stored in our Google Workspace account (Google Calendar, Gmail, and Google Sheets) to schedule the call, send your confirmation, and prepare the agent. Google processes this data as our service provider. The connector itself runs on Netlify, which logs only the tool used, the outcome, your state, and timing, never your name or contact details.</li>
-        <li><strong>Your assistant:</strong> the AI assistant you use is operated by a third party under its own privacy policy. We receive only what it sends to our two tools.</li>
+        <li><strong>What we never collect through the connector:</strong> health history, medications, height or weight, tobacco use, Social Security number, or payment or bank information. If you apply for term life, you answer the insurance company's questions and give those details privately in Nya, not through your assistant.</li>
+        <li><strong>Where it goes:</strong> booking details are stored in our Google Workspace account (Google Calendar, Gmail, and Google Sheets) to schedule the call, send your confirmation, and prepare the agent. Google processes this data as our service provider. The connector itself runs on Netlify, which logs only the tool used, the outcome, your state for estimates and bookings, and timing, never your name or contact details. For term life prices and applications the connector passes your assistant's request to Nya and keeps no copy of it.</li>
+        <li><strong>Your assistant:</strong> the AI assistant you use is operated by a third party under its own privacy policy. We receive only what it sends to our tools.</li>
         <li><strong>Retention:</strong> we keep booking records for as long as needed to serve you and to meet insurance record-keeping requirements, then delete them. To request deletion sooner, email <a href="mailto:nquaranta@crownmerchantfinancial.com">nquaranta@crownmerchantfinancial.com</a> from the address you booked with and we will remove the calendar event, lead record, and related messages within 30 days unless the law requires us to keep them.</li>
       </ul>
 

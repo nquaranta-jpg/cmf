@@ -6,13 +6,15 @@
 //   GET  /mcp          405, SSE streaming is not offered in stateless mode
 //   GET  /mcp/health   { ok: true, version }
 //
-// Env: BOOKER_URL, BOOKER_SECRET, RATES_VERIFIED. See src/mcp for the tools.
+// Env: BOOKER_URL, BOOKER_SECRET, RATES_VERIFIED, NYA_MCP_URL (optional, defaults to Nya's
+// production URL). See src/mcp for the tools.
 
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { createMcpServer, SERVER_VERSION } from "../../src/mcp/server.js";
 import { checkRateLimit, type LimitName } from "../../src/mcp/lib/rateLimit.js";
 import { takeBookingSlot } from "../../src/mcp/lib/bookingCap.js";
 import { MSG_RATE_LIMITED } from "../../src/mcp/config/copy.js";
+import { nyaClientFor } from "../../src/mcp/tools/nya.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
 
@@ -62,7 +64,9 @@ function limitFor(body: unknown): LimitName {
     if (m && typeof m === "object" && (m as { method?: string }).method === "tools/call") {
       const tool = (m as { params?: { name?: string } }).params?.name;
       if (tool === "book_consultation") return "book";
-      if (tool === "get_quote_estimate") name = "quote";
+      // start_application has its own limit and not booking's daily caps: Nya limits starts per email.
+      if (tool === "start_application") name = "start";
+      if (tool === "get_quote_estimate" || tool === "quote_term_life") name = "quote";
     }
   }
   return name;
@@ -125,7 +129,7 @@ export default async function handler(req: Request, context: NetlifyContext): Pr
   headers.set("Content-Type", "application/json");
   const inner = new Request(req.url, { method: "POST", headers, body: raw });
 
-  const server = createMcpServer();
+  const server = createMcpServer({ nya: { client: nyaClientFor(req.headers.get("user-agent")) } });
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

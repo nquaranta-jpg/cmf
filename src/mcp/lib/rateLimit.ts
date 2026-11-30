@@ -4,10 +4,12 @@
 // instances or regions, and it resets on cold start. Upgrade to a store later
 // if abuse ever shows up in the logs.
 
-export type LimitName = "quote" | "book" | "other";
+export type LimitName = "quote" | "book" | "start" | "other";
 
 const WINDOW_MS = 10 * 60 * 1000;
-const LIMITS: Record<LimitName, number> = { quote: 30, book: 5, other: 60 };
+// start: Nya applications. Calls arrive from an AI platform's shared servers, so this is wider than
+// booking; Nya enforces the tight limits itself (3 starts per email a day).
+const LIMITS: Record<LimitName, number> = { quote: 30, book: 5, start: 20, other: 60 };
 const MAX_KEYS = 5000;
 
 const buckets = new Map<string, number[]>();
