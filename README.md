@@ -169,6 +169,7 @@ archived in `launch_submissions` so nothing is lost meanwhile.
 | `LAUNCH_SESSION_SECRET` | optional | dedicated HMAC key for Launch sessions (falls back to `SUPABASE_SERVICE_KEY`) |
 | `LAUNCH_DEMO` | optional | set `false` in production to kill the demo fallback |
 | `META_VERIFY_TOKEN`, `META_APP_SECRET`, `META_PAGE_ACCESS_TOKEN` | todo | Meta Lead Ads webhook |
+| `NYA_MCP_URL` | optional | base URL of Nya's MCP server for the `/mcp` connector's term life tools (`quote_term_life`, `start_application`, `application_status`); defaults to Nya's production URL `https://apply.crownmerchantfinancial.com/api/mcp`. The client name is appended (`/cmf-chatgpt`, `/cmf-muse`, `/cmf-claude` or `/cmf`). |
 
 ## Contact cards
 

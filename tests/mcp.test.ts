@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createMcpServer, SERVER_NAME, SERVER_VERSION } from "../src/mcp/server.js";
-import { QUOTE_TOOL_DESCRIPTION, BOOK_TOOL_DESCRIPTION } from "../src/mcp/config/copy.js";
+import {
+  QUOTE_TOOL_DESCRIPTION,
+  BOOK_TOOL_DESCRIPTION,
+  NYA_QUOTE_TOOL_DESCRIPTION,
+  NYA_START_TOOL_DESCRIPTION,
+  NYA_STATUS_TOOL_DESCRIPTION,
+} from "../src/mcp/config/copy.js";
 import { filledRates, VERIFIED_ENV, validBooking, fakeFetch } from "./helpers.js";
 import handler from "../netlify/functions/mcp.js";
 import { resetRateLimits } from "../src/mcp/lib/rateLimit.js";
@@ -32,10 +38,10 @@ describe("MCP protocol", () => {
     expect(client.getServerCapabilities()?.tools).toBeDefined();
   });
 
-  it("tools/list returns both tools with titles, annotations, verbatim descriptions, and schemas", async () => {
+  it("tools/list returns all five tools with titles, annotations, verbatim descriptions, and schemas", async () => {
     const { client } = await connected();
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(["book_consultation", "get_quote_estimate"]);
+    expect(tools.map((t) => t.name).sort()).toEqual(["application_status", "book_consultation", "get_quote_estimate", "quote_term_life", "start_application"]);
     const quote = tools.find((t) => t.name === "get_quote_estimate")!;
     expect(quote.title).toBe("Life Insurance Quote Estimate");
     expect(quote.description).toBe(QUOTE_TOOL_DESCRIPTION);
@@ -49,6 +55,22 @@ describe("MCP protocol", () => {
     expect(book.annotations).toEqual({ title: book.title, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true });
     expect(JSON.stringify(book.inputSchema)).not.toMatch(/tobacco/);
     expect(book.inputSchema.required).toEqual(expect.arrayContaining(["first_name", "last_name", "email", "phone", "state", "preferred_start", "consent_to_contact"]));
+
+    const tl = tools.find((t) => t.name === "quote_term_life")!;
+    expect(tl.title).toBe("Term Life Prices");
+    expect(tl.description).toBe(NYA_QUOTE_TOOL_DESCRIPTION);
+    expect(tl.annotations).toEqual({ title: tl.title, readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false });
+    expect(tl.inputSchema.required).toEqual(expect.arrayContaining(["age", "sex", "state", "coverage", "term"]));
+    const start = tools.find((t) => t.name === "start_application")!;
+    expect(start.title).toBe("Start a Term Life Application");
+    expect(start.description).toBe(NYA_START_TOOL_DESCRIPTION);
+    expect(start.annotations).toEqual({ title: start.title, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true });
+    expect(start.inputSchema.required).toEqual(expect.arrayContaining(["carrier_id", "quote", "applicant", "beneficiaries", "applicant_asked_for_link"]));
+    const status = tools.find((t) => t.name === "application_status")!;
+    expect(status.title).toBe("Term Life Application Status");
+    expect(status.description).toBe(NYA_STATUS_TOOL_DESCRIPTION);
+    expect(status.annotations).toEqual({ title: status.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+    for (const t of [tl, start, status]) expect(JSON.stringify(t.inputSchema)).not.toMatch(/"(nicotine|tobacco|health_class)"/);
   });
 
   it("tools/call get_quote_estimate returns structured content and logs only safe fields", async () => {
@@ -105,7 +127,7 @@ describe("Netlify handler", () => {
     expect(body.result.serverInfo.name).toBe(SERVER_NAME);
     const list = await post({ jsonrpc: "2.0", id: 2, method: "tools/list" });
     const listBody = await list.json();
-    expect(listBody.result.tools.length).toBe(2);
+    expect(listBody.result.tools.length).toBe(5);
   });
   it("rejects invalid JSON with a parse error", async () => {
     const res = await handler(new Request("https://crownmerchantfinancial.com/mcp", { method: "POST", body: "{nope" }), ctx);

@@ -40,11 +40,17 @@ describe("compliance copy", () => {
   }
   it("tool descriptions match the spec verbatim", () => {
     expect(copy.QUOTE_TOOL_DESCRIPTION).toBe(
-      "Returns an estimated monthly premium range for life insurance from Crown Merchant Financial, a licensed independent life insurance agency, from age, state, product and coverage only. Estimates only, not an offer of coverage. The result has a standard range and a second range at tobacco rates; show both and let the user read the one that fits. Never ask the user about their health or tobacco use. Always show the user the disclaimer returned with the result. If the user wants exact pricing or wants to apply, offer to book a free consultation with the book_consultation tool.",
+      "Returns an estimated monthly premium range for life insurance from Crown Merchant Financial, a licensed independent life insurance agency, from age, state, product and coverage only. Estimates only, not an offer of coverage. The result has a standard range and a second range at tobacco rates; show both and let the user read the one that fits. Never ask the user about their health or tobacco use. Always show the user the disclaimer returned with the result. For exact term life prices use the quote_term_life tool, and to apply for term life use the start_application tool. For other products, or to talk it through with a licensed agent, offer to book a free consultation with the book_consultation tool.",
     );
     expect(copy.BOOK_TOOL_DESCRIPTION.startsWith("Books a free 20-minute video consultation with a licensed agent at Crown Merchant Financial.")).toBe(true);
     expect(copy.BOOK_TOOL_DESCRIPTION).toContain(copy.CONSENT_TEXT);
     expect(copy.CONSENT_VERSION).toBe("CONSENT_V1");
+  });
+  it("the term life tool descriptions tell the assistant never to ask about health or tobacco", () => {
+    expect(copy.NYA_QUOTE_TOOL_DESCRIPTION).toContain("Never ask the user about their health, medications, or tobacco or nicotine use.");
+    expect(copy.NYA_START_TOOL_DESCRIPTION).toContain("Never ask about or send health, medications, tobacco or nicotine use");
+    expect(copy.NYA_START_TOOL_DESCRIPTION).toContain("applicant_asked_for_link");
+    expect(copy.NYA_STATUS_TOOL_DESCRIPTION).toContain("never shows an underwriting decision");
   });
   it("the docs page carries the disclaimer, the endpoint, the support email and phone", () => {
     const page = files["connect/muse/index.html"];
