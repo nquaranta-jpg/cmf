@@ -66,7 +66,7 @@ export const nyaStartShape = {
       zip: z.string().describe("Five-digit ZIP code."),
     })
     .describe(
-      "The person applying, who is also the insured, owner and payer. Only the person you're helping, never someone else. Never ask about or include health, tobacco, nicotine, height, weight, Social Security number or payment details: the applicant answers those privately in Nya.",
+      "The person applying, who is also the insured, owner and payer. Only the person you're helping, never someone else.",
     ),
   beneficiaries: z.object({
     primary: beneficiary,

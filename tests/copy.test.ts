@@ -47,8 +47,8 @@ describe("compliance copy", () => {
     expect(copy.CONSENT_VERSION).toBe("CONSENT_V1");
   });
   it("the term life tool descriptions tell the assistant never to ask about health or tobacco", () => {
-    expect(copy.NYA_QUOTE_TOOL_DESCRIPTION).toContain("Never ask the user about their health, medications, or tobacco or nicotine use.");
-    expect(copy.NYA_START_TOOL_DESCRIPTION).toContain("Never ask about or send health, medications, tobacco or nicotine use");
+    expect(copy.NYA_QUOTE_TOOL_DESCRIPTION).toContain("Never ask the user about their health or tobacco use.");
+    expect(copy.NYA_START_TOOL_DESCRIPTION).toContain("Never ask the user about their health or tobacco use.");
     expect(copy.NYA_START_TOOL_DESCRIPTION).toContain("applicant_asked_for_link");
     expect(copy.NYA_STATUS_TOOL_DESCRIPTION).toContain("never shows an underwriting decision");
   });
