@@ -3,6 +3,14 @@
   "items": [
     {
       "type": "Insight",
+      "category": "Markets",
+      "title": "Socialism Maxxing",
+      "summary": "Support for socialism is at a record high and Democrats now hold Congress. How to insulate your business, position it for the money that follows, and get a seat at the table.",
+      "url": "/insights/socialism-maxxing",
+      "date": "2026-12-01"
+    },
+    {
+      "type": "Insight",
       "category": "Industry",
       "title": "The Old Order",
       "summary": "Barnes & Noble tried to block Bezos. Now Amazon blocks AI agents. Why the people afraid of what's coming are the ones hitched to the old order.",
