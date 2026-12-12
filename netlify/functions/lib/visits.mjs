@@ -34,7 +34,7 @@ export const TRACKED_PAGES = [
   "/launch/match", "/onboarding", "/privacy", "/terms", "/sms",
   "/products/annuity", "/products/final-expense", "/products/iul", "/products/term-life", "/quote",
   "/society", "/society/workshops", "/society/new-fortunes", "/thank-you", "/vgli-calculator",
-  "/pick-your-policy",
+  "/pick-your-policy", "/nick",
 ];
 const TRACKED_SET = new Set(TRACKED_PAGES);
 
