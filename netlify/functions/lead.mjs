@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import { getSupabase } from "./lib/supabase.mjs";
+import { isVideoLead, sendVideoLead, videoLeadPayload } from "./lib/videolead.mjs";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_GROUP_CHAT_ID = process.env.TELEGRAM_GROUP_CHAT_ID;
@@ -313,6 +314,11 @@ export async function handler(event) {
     console.error("Supabase error:", err);
   }
 
+  // ── From one of Nick's videos: into the CMF app too (runs alongside Telegram) ──
+  const toApp = isVideoLead(data)
+    ? sendVideoLead(videoLeadPayload(data, productLabel), { key: process.env.CMF_SITE_KEY, base: process.env.CMF_APP_URL })
+    : null;
+
   // ── 2. Telegram message with CLAIM button ──
   const chatId = TELEGRAM_GROUP_CHAT_ID || TELEGRAM_CHAT_ID;
 
@@ -386,6 +392,7 @@ export async function handler(event) {
   } catch (err) {
     console.error("Telegram send failed:", err);
   }
+  if (toApp) await toApp; // unawaited, Netlify would freeze it mid-request
 
   return {
     statusCode: 200,

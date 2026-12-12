@@ -158,6 +158,18 @@
   status = 404
   force = true
 
+# The link in Nick's videos. /nick is for saying out loud and for bios; /nick/<video> is the same page, and
+# js/nick.js reads the video from the address so a quote request says which one sent it.
+[[redirects]]
+  from = "/nick"
+  to = "/nick/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/nick/*"
+  to = "/nick/index.html"
+  status = 200
+
 # Nick's contact card. /card/ is the permanent link he sends to clients.
 [[redirects]]
   from = "/card"
