@@ -1,0 +1,86 @@
+/* CMF Research (/research and /research/<paper>). Builds on society.css and article.css. */
+.res-intro { max-width: 760px; margin: 0 auto; color: var(--text); font-size: 1.1rem; line-height: 1.75; }
+.res-intro p { margin: 0 0 1.2rem; }
+
+.res-papers { display: grid; gap: 1.5rem; max-width: 900px; margin: 2rem auto 0; }
+.res-paper {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--white); border: 1px solid var(--blue-pale); border-radius: 6px;
+  padding: 2rem 2.2rem; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.res-paper:hover { border-color: var(--blue); box-shadow: 0 10px 30px rgba(8, 34, 90, 0.08); }
+.res-paper .res-num { color: var(--blue); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.res-paper h3 {
+  font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 600; color: var(--navy); line-height: 1.15; margin: 0.6rem 0 0.8rem;
+}
+.res-paper p { color: var(--text); line-height: 1.65; margin: 0 0 1rem; }
+.res-paper .res-date { color: var(--slate); font-size: 0.9rem; }
+.res-paper .res-cta { color: var(--blue); font-weight: 600; }
+
+.res-standards { max-width: 760px; margin: 0 auto; padding-left: 1.2rem; color: var(--text); line-height: 1.7; font-size: 1.05rem; }
+.res-standards li { margin: 0 0 0.9rem; }
+.res-standards li::marker { color: var(--blue); }
+.res-heading {
+  font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+  font-weight: 600; color: var(--navy); text-align: center; margin: 0 0 1.5rem;
+}
+
+/* Paper pages */
+.res-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.6rem; }
+.res-stats { max-width: 690px; margin: 0 auto 2.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--blue-pale); border: 1px solid var(--blue-pale); }
+.res-stat { background: var(--white); padding: 1.1rem 0.9rem; text-align: center; }
+.res-stat b { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-size: 2rem; color: var(--navy); line-height: 1.1; }
+.res-stat span { color: var(--slate); font-size: 0.82rem; line-height: 1.35; display: block; margin-top: 0.3rem; }
+.res-findings { background: var(--cream); border-left: 3px solid var(--blue); padding: 1.4rem 1.6rem 0.4rem; margin: 0 0 2rem; }
+.res-findings h2 { margin-top: 0 !important; font-size: 1.6rem !important; }
+.res-abstract { font-size: 1.05rem; }
+.res-figure { margin: 2rem 0 2.2rem; }
+.res-figure svg { width: 100%; height: auto; display: block; }
+.res-figure figcaption { color: var(--slate); font-size: 0.88rem; line-height: 1.55; margin-top: 0.6rem; }
+.res-table { width: 100%; border-collapse: collapse; font-size: 0.98rem; margin: 0 0 1.6rem; }
+.res-table th, .res-table td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--blue-pale); }
+.res-table th { color: var(--navy); font-weight: 600; }
+.res-table td.n, .res-table th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.res-cite { background: var(--cream); padding: 1rem 1.2rem; font-size: 0.95rem; line-height: 1.6; word-break: break-word; }
+@media (max-width: 640px) { .res-stats { grid-template-columns: repeat(2, 1fr); } .res-paper { padding: 1.5rem; } }
+@media print {
+  nav, .mobile-menu, footer, .res-actions, .ins-back { display: none !important; }
+  .soc-hero { background: none !important; padding: 0 0 1rem !important; min-height: 0 !important; }
+  .soc-hero h1, .soc-hero .sub, .soc-hero .ins-meta { color: var(--navy) !important; }
+  .soc-hero .soc-label { color: var(--blue) !important; }
+  .ins-article { padding: 0 !important; }
+  .res-figure, .res-table, .res-findings, .res-stats { break-inside: avoid; }
+  .ins-body h2 { break-after: avoid; }
+}
+
+/* Working paper landing page: an academic abstract page (title, author, metadata, abstract, citation). */
+.soc-hero.compact.wp-band .soc-hero-inner { padding: 9.5rem 4rem 1.6rem; }
+.wp { background: var(--white); padding: 3.5rem 2rem 5rem; }
+.wp-wrap { max-width: 760px; margin: 0 auto; color: var(--text); }
+.wp-series { color: var(--blue); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 1rem; }
+.wp-title { max-width: none; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; color: var(--navy); font-size: clamp(2rem, 4.2vw, 2.9rem); line-height: 1.12; margin: 0 0 1.2rem; text-wrap: balance; }
+.wp-author { font-size: 1.1rem; color: var(--navy); font-weight: 600; margin: 0 0 1.8rem; }
+.wp-author span { display: block; font-weight: 400; color: var(--slate); font-size: 0.95rem; margin-top: 0.2rem; }
+.wp-meta { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--navy); border-bottom: 1px solid var(--blue-pale); margin: 0 0 1.6rem; }
+.wp-meta div { padding: 0.8rem 0.2rem; }
+.wp-meta dt { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); }
+.wp-meta dd { margin: 0.25rem 0 0; color: var(--navy); font-weight: 600; }
+.wp-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 0 0 2.6rem; }
+.soc-btn.wp-outline { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+.wp-h { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; color: var(--navy); font-size: 1.7rem; margin: 2.4rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--blue-pale); }
+.wp-abstract { font-size: 1.06rem; line-height: 1.8; text-align: justify; hyphens: auto; margin: 0 0 1rem; }
+.wp-keywords { font-size: 0.95rem; color: var(--text); }
+.wp .res-table caption { caption-side: top; text-align: left; font-weight: 600; color: var(--navy); padding-bottom: 0.5rem; }
+.wp .res-table thead th { border-top: 1.5px solid var(--navy); border-bottom: 1px solid var(--navy); }
+.wp .res-table tr.wp-total td { border-top: 1px solid var(--navy); border-bottom: 1.5px solid var(--navy); font-weight: 600; }
+.wp-note { font-size: 0.88rem; color: var(--slate); line-height: 1.6; }
+.wp-bib { background: var(--cream); padding: 1rem 1.2rem; font-size: 0.82rem; line-height: 1.5; overflow-x: auto; margin: 1rem 0 0; }
+.wp-disclosure { font-size: 0.85rem; color: var(--slate); line-height: 1.6; margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid var(--blue-pale); }
+.wp-back a { color: var(--blue); font-weight: 600; text-decoration: none; }
+@media (max-width: 640px) {
+  .wp { padding: 2.5rem 1.25rem 4rem; }
+  .wp-meta { grid-template-columns: repeat(2, 1fr); }
+  .soc-hero.compact.wp-band .soc-hero-inner { padding: 7.5rem 1.25rem 1.2rem; }
+  .wp-abstract { text-align: left; }
+}

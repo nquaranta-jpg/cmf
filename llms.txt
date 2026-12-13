@@ -33,5 +33,6 @@ Policies are issued by the insurance carrier, not by Crown Merchant Financial. E
 ## Optional
 
 - [Insights & News](https://crownmerchantfinancial.com/insights)
+- [CMF Research](https://crownmerchantfinancial.com/research): working papers built on CMF field data, starting with why owner-operator truckers decline life insurance.
 - [Careers for agents](https://crownmerchantfinancial.com/agents)
 - [Privacy policy](https://crownmerchantfinancial.com/privacy)
