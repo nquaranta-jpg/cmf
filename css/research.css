@@ -53,3 +53,34 @@
   .res-figure, .res-table, .res-findings, .res-stats { break-inside: avoid; }
   .ins-body h2 { break-after: avoid; }
 }
+
+/* Working paper landing page: an academic abstract page (title, author, metadata, abstract, citation). */
+.soc-hero.compact.wp-band .soc-hero-inner { padding: 9.5rem 4rem 1.6rem; }
+.wp { background: var(--white); padding: 3.5rem 2rem 5rem; }
+.wp-wrap { max-width: 760px; margin: 0 auto; color: var(--text); }
+.wp-series { color: var(--blue); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 1rem; }
+.wp-title { max-width: none; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; color: var(--navy); font-size: clamp(2rem, 4.2vw, 2.9rem); line-height: 1.12; margin: 0 0 1.2rem; text-wrap: balance; }
+.wp-author { font-size: 1.1rem; color: var(--navy); font-weight: 600; margin: 0 0 1.8rem; }
+.wp-author span { display: block; font-weight: 400; color: var(--slate); font-size: 0.95rem; margin-top: 0.2rem; }
+.wp-meta { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--navy); border-bottom: 1px solid var(--blue-pale); margin: 0 0 1.6rem; }
+.wp-meta div { padding: 0.8rem 0.2rem; }
+.wp-meta dt { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); }
+.wp-meta dd { margin: 0.25rem 0 0; color: var(--navy); font-weight: 600; }
+.wp-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 0 0 2.6rem; }
+.soc-btn.wp-outline { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+.wp-h { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; color: var(--navy); font-size: 1.7rem; margin: 2.4rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--blue-pale); }
+.wp-abstract { font-size: 1.06rem; line-height: 1.8; text-align: justify; hyphens: auto; margin: 0 0 1rem; }
+.wp-keywords { font-size: 0.95rem; color: var(--text); }
+.wp .res-table caption { caption-side: top; text-align: left; font-weight: 600; color: var(--navy); padding-bottom: 0.5rem; }
+.wp .res-table thead th { border-top: 1.5px solid var(--navy); border-bottom: 1px solid var(--navy); }
+.wp .res-table tr.wp-total td { border-top: 1px solid var(--navy); border-bottom: 1.5px solid var(--navy); font-weight: 600; }
+.wp-note { font-size: 0.88rem; color: var(--slate); line-height: 1.6; }
+.wp-bib { background: var(--cream); padding: 1rem 1.2rem; font-size: 0.82rem; line-height: 1.5; overflow-x: auto; margin: 1rem 0 0; }
+.wp-disclosure { font-size: 0.85rem; color: var(--slate); line-height: 1.6; margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid var(--blue-pale); }
+.wp-back a { color: var(--blue); font-weight: 600; text-decoration: none; }
+@media (max-width: 640px) {
+  .wp { padding: 2.5rem 1.25rem 4rem; }
+  .wp-meta { grid-template-columns: repeat(2, 1fr); }
+  .soc-hero.compact.wp-band .soc-hero-inner { padding: 7.5rem 1.25rem 1.2rem; }
+  .wp-abstract { text-align: left; }
+}
