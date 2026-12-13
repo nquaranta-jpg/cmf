@@ -97,6 +97,12 @@ describe("lead handler and the app", () => {
     expect((await run()).res.statusCode).toBe(200);
   });
 
+  it("counts one connection's addresses together", async () => {
+    const from = (ip: string) => run({}, { "x-nf-client-connection-ip": ip });
+    for (let i = 0; i < 3; i++) expect((await from(`2001:db8:1:2::${i + 1}`)).res.statusCode).toBe(200);
+    expect((await from("2001:db8:1:2:aaaa::1")).res.statusCode).toBe(429);
+  });
+
   it("mistakes in the form don't use up the limit", async () => {
     for (let i = 0; i < 5; i++) expect((await run({ phone: "12" })).res.statusCode).toBe(400);
     expect((await run()).res.statusCode).toBe(200);

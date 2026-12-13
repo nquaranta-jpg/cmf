@@ -1,13 +1,14 @@
 // Shared DASHBOARD_PIN check for the internal dashboards and exports.
 //
 // - Constant-time compare (both sides hashed first, so length doesn't leak).
-// - Per-IP lockout: after MAX_FAILS wrong PINs in WINDOW_MS, that IP gets 429
+// - Per-connection lockout (lib/limitkey.mjs): after MAX_FAILS wrong PINs in WINDOW_MS, it gets 429
 //   until the window passes. Stored in Netlify Blobs; if Blobs is down the
 //   lockout fails open but the PIN itself is still required.
 // - Uses Netlify's own client IP header, which callers can't spoof (the
 //   first X-Forwarded-For entry can be).
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
+import { limitKey } from "./limitkey.mjs";
 
 const MAX_FAILS = 10;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -29,10 +30,6 @@ function store() {
   return getStore({ name: "pin-lockout", consistency: "strong" });
 }
 
-function keyFor(ip) {
-  return `ip/${ip.replace(/[^0-9a-fA-F.:]/g, "_")}`;
-}
-
 /**
  * Check a sent PIN against DASHBOARD_PIN.
  * Returns { ok: true } or { ok: false, status, error }.
@@ -41,7 +38,7 @@ export async function checkPin(sent, headers) {
   const expected = process.env.DASHBOARD_PIN;
   if (!expected) return { ok: false, status: 503, error: "Not configured: set DASHBOARD_PIN in Netlify." };
 
-  const key = keyFor(clientIpFrom(headers));
+  const key = `ip/${limitKey(clientIpFrom(headers))}`;
   let rec = null;
   try {
     rec = await store().get(key, { type: "json" });
