@@ -78,6 +78,12 @@ describe.each([
     expect((await call(fn, { query, headers: pin("right-test-pin") })).status).toBe(200);
   });
 
+  it("switching addresses within one connection doesn't get around it", async () => {
+    for (let i = 0; i < 10; i++) expect((await call(fn, { query, ip: `2001:db8:1:2::${i + 1}`, headers: pin("wrong") })).status).toBe(401);
+    expect((await call(fn, { query, ip: "2001:db8:1:2:aaaa::1", headers: pin("wrong") })).status).toBe(429);
+    expect((await call(fn, { query, ip: "2001:db8:1:3::1", headers: pin("right-test-pin") })).status).toBe(200);
+  });
+
   it("the right PIN clears earlier mistakes", async () => {
     for (let round = 0; round < 3; round++) {
       for (let i = 0; i < 9; i++) expect((await call(fn, { query, headers: pin("wrong") })).status).toBe(401);
@@ -132,6 +138,11 @@ describe("Launch forms limit", () => {
     expect((await post({}, undefined, { "x-forwarded-for": "203.0.113.5" })).status).toBe(400);
     expect([inserted.length, sent.length]).toEqual([5, 5]);
     expect((await post({}, "198.51.100.2")).status).toBe(200);
+  });
+
+  it("counts one connection's addresses together", async () => {
+    for (let i = 0; i < 5; i++) expect((await post({}, `2001:db8:1:2::${i + 1}`)).status).toBe(200);
+    expect((await post({}, "2001:db8:1:2:aaaa::1")).status).toBe(400);
   });
 
   it("mistakes don't use up the limit", async () => {

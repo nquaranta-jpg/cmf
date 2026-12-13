@@ -3,6 +3,7 @@
 // disposable-email blocklist, per-IP rate limit, optional Turnstile)
 // without touching the consumer funnel's code path.
 import { getStore } from "@netlify/blobs";
+import { limitKey } from "./limitkey.mjs";
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const URL_IN_NAME_RE = /https?:\/\/|www\.|\.(com|net|org|biz|info|ru|cn|io|xyz)\b/i;
@@ -34,7 +35,7 @@ export async function checkRateLimit(ip, { max = 5, windowMs = 60 * 60 * 1000, s
   if (!ip || ip === "unknown") return { allowed: true, count: 0 };
   try {
     const store = getStore({ name: storeName, consistency: "strong" });
-    const key = `ip:${ip.replace(/[^a-zA-Z0-9.:]/g, "_")}`;
+    const key = `ip:${limitKey(ip)}`;
     const entry = await store.get(key, { type: "json" });
     const now = Date.now();
     if (!entry || (now - entry.windowStart) > windowMs) {

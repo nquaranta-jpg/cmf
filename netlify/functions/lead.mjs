@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import { limitKey } from "./lib/limitkey.mjs";
 import { getSupabase } from "./lib/supabase.mjs";
 import { isVideoLead, sendVideoLead, videoLeadPayload } from "./lib/videolead.mjs";
 
@@ -114,7 +115,7 @@ async function checkRateLimit(ip) {
   if (!ip || ip === "unknown") return { allowed: true, count: 0 };
   try {
     const store = getStore({ name: "lead-rate-limits", consistency: "strong" });
-    const key = `ip:${ip.replace(/[^a-zA-Z0-9.:]/g, "_")}`;
+    const key = `ip:${limitKey(ip)}`;
     const entry = await store.get(key, { type: "json" });
     const now = Date.now();
 

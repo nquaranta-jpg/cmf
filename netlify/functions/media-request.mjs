@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import { limitKey } from "./lib/limitkey.mjs";
 
 // "Interview me" requests from /media. Intentionally SEPARATE from lead.mjs:
 // these are business owners asking to tell their story, not quote requests,
@@ -28,7 +29,7 @@ async function overLimit(ip) {
   if (!ip) return false;
   try {
     const store = getStore({ name: "media-rate-limits", consistency: "strong" });
-    const key = ip.replace(/[^a-zA-Z0-9.:]/g, "_");
+    const key = limitKey(ip);
     const now = Date.now();
     const seen = await store.get(key, { type: "json" });
     const entry = seen && now - seen.start < 60 * 60 * 1000 ? seen : { count: 0, start: now };

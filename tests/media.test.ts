@@ -42,14 +42,14 @@ describe("interview requests", () => {
     vi.restoreAllMocks();
   });
 
-  const send = async (over: Record<string, unknown> = {}, method = "POST") => {
+  const send = async (over: Record<string, unknown> = {}, method = "POST", ip = "127.0.0.1") => {
     // @ts-expect-error plain .mjs without types
     const fn = await import("../netlify/functions/media-request.mjs");
     // Netlify gives Blobs storage only to the default-export format; with a `handler` export nothing is saved.
     expect(fn.handler).toBeUndefined();
     const res: Response = await fn.default(new Request("https://x.test/.netlify/functions/media-request", {
       method,
-      headers: { "x-nf-client-connection-ip": "127.0.0.1" },
+      headers: { "x-nf-client-connection-ip": ip },
       body: method === "GET" ? undefined : JSON.stringify({ name: "Test Owner", business: "Test_Shop <b>", phone: "(312) 555-0100", email: "owner@shop.test", story: "Two\nlines", formElapsedMs: 9000, ...over }),
     }));
     return { statusCode: res.status, body: await res.text() };
@@ -90,6 +90,8 @@ describe("interview requests", () => {
   it("stops one address after five an hour", async () => {
     for (let i = 0; i < 5; i++) expect((await send()).statusCode).toBe(200);
     expect((await send()).statusCode).toBe(429);
+    for (let i = 0; i < 5; i++) expect((await send({}, "POST", `2001:db8:1:2::${i + 1}`)).statusCode).toBe(200);
+    expect((await send({}, "POST", "2001:db8:1:2:aaaa::1")).statusCode).toBe(429);
   });
 
   it("says it worked only if Telegram or the email got through", async () => {
