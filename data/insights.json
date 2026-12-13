@@ -3,6 +3,14 @@
   "items": [
     {
       "type": "Insight",
+      "category": "Research",
+      "title": "Why Owner-Operators Say No",
+      "summary": "CMF Working Paper No. 2026-01. We sorted 1,116 connected calls to new trucking authorities by what the owner said: 41% said no without a reason, 25% were already covered, and 23% agreed to talk again.",
+      "url": "/research/why-owner-operators-say-no",
+      "date": "2026-12-13"
+    },
+    {
+      "type": "Insight",
       "category": "Markets",
       "title": "Socialism Maxxing",
       "summary": "Support for socialism is at a record high and Democrats now hold Congress. How to insulate your business, position it for the money that follows, and get a seat at the table.",

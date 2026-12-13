@@ -297,6 +297,17 @@
   to = "/insights/bermuda-triangles.html"
   status = 200
 
+# CMF Research (working papers). PDFs live under /research/papers/ and are served as files.
+[[redirects]]
+  from = "/research"
+  to = "/research/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/research/why-owner-operators-say-no"
+  to = "/research/why-owner-operators-say-no.html"
+  status = 200
+
 [[redirects]]
   from = "/investors"
   to = "/investors/index.html"
