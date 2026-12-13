@@ -189,6 +189,11 @@ function submitLead(form, btn, originalText, data, startedAt) {
     }),
   })
     .then(function (res) {
+      // Several requests from one connection (a family, an office): trying again won't help, calling will.
+      if (res.status === 429) {
+        showFormError(form, btn, originalText, "We already have a few requests from your connection this hour. Please call us at (312) 203-8106 and we will help you right away.");
+        return;
+      }
       if (!res.ok) throw new Error("Server returned " + res.status);
 
       // Fire tracking pixels only after successful save
