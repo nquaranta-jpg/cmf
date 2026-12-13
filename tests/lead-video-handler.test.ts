@@ -10,11 +10,14 @@ vi.mock("../netlify/functions/lib/supabase.mjs", () => ({
     }),
   }),
 }));
-vi.mock("@netlify/blobs", () => ({ getStore: () => ({ get: async () => null, setJSON: async () => {}, set: async () => {} }) }));
+const blobs = new Map<string, unknown>();
+vi.mock("@netlify/blobs", () => ({
+  getStore: () => ({ get: async (k: string) => blobs.get(k) ?? null, setJSON: async (k: string, v: unknown) => void blobs.set(k, v) }),
+}));
 
-const form = (over: Record<string, unknown> = {}) => ({
-  httpMethod: "POST",
-  headers: { "client-ip": "127.0.0.1", "user-agent": "test" },
+const form = (over: Record<string, unknown> = {}, headers: Record<string, string> = {}) => new Request("https://x.test/.netlify/functions/lead", {
+  method: "POST",
+  headers: { "x-nf-client-connection-ip": "127.0.0.1", "user-agent": "test", ...headers },
   body: JSON.stringify({
     name: "Mia Deli", email: "mia@acme-deli.test", phone: "(312) 555-0391", ageRange: "40-49", coverageAmount: 250000, productInterest: "term-life",
     timeline: "asap", smsConsent: true, botField: "", formElapsedMs: 9000,
@@ -29,6 +32,7 @@ describe("lead handler and the app", () => {
   beforeEach(() => {
     calls = [];
     appStatus = 200;
+    blobs.clear();
     vi.stubEnv("CMF_SITE_KEY", "test");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "");
     vi.spyOn(console, "log").mockImplementation(() => {});
@@ -46,10 +50,14 @@ describe("lead handler and the app", () => {
     vi.restoreAllMocks();
   });
 
-  const run = async (over = {}) => {
+  const run = async (over = {}, headers = {}) => {
     // @ts-expect-error plain .mjs without types
-    const { handler } = await import("../netlify/functions/lead.mjs");
-    const res = await handler(form(over));
+    const fn = await import("../netlify/functions/lead.mjs");
+    // Netlify gives Blobs storage (the hourly limit) only to the default-export format.
+    expect(fn.handler).toBeUndefined();
+    const r: Response = await fn.default(form(over, headers));
+    expect(r.headers.get("access-control-allow-origin")).toBe("*");
+    const res = { statusCode: r.status, body: await r.json() };
     return { res, app: calls.filter((c) => c.url.includes("/api/site-leads")), telegram: calls.filter((c) => c.url.includes("telegram")) };
   };
 
@@ -74,6 +82,24 @@ describe("lead handler and the app", () => {
     appStatus = 503;
     const { res, telegram } = await run();
     expect([res.statusCode, telegram.length]).toEqual([200, 1]);
+  });
+
+  it("takes three requests an hour from one connection, then says so without alerting anyone", async () => {
+    for (let i = 0; i < 3; i++) expect((await run()).res).toEqual({ statusCode: 200, body: { ok: true } });
+    calls = [];
+    // A made-up x-forwarded-for doesn't get around it.
+    const { res } = await run({}, { "x-forwarded-for": "203.0.113.9" });
+    expect(res).toEqual({ statusCode: 429, body: { ok: false, reason: "limit" } });
+    expect(calls).toHaveLength(0);
+    expect((await run({}, { "x-nf-client-connection-ip": "203.0.113.9" })).res.statusCode).toBe(200);
+    // An hour later the first connection can send again.
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 61 * 60 * 1000);
+    expect((await run()).res.statusCode).toBe(200);
+  });
+
+  it("mistakes in the form don't use up the limit", async () => {
+    for (let i = 0; i < 5; i++) expect((await run({ phone: "12" })).res.statusCode).toBe(400);
+    expect((await run()).res.statusCode).toBe(200);
   });
 
   it("a bot never reaches the app", async () => {
