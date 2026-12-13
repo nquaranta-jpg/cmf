@@ -5,6 +5,9 @@ import { getStore } from "@netlify/blobs";
 // so they never enter the leads table, the CMF app or the Telegram "CLAIM"
 // flow. Each request is kept in the "media-requests" Netlify Blobs store,
 // posted to the Telegram group and emailed to Conrad, who does the interviews.
+//
+// Keep the `export default (req) => Response` format: Netlify only gives Blobs
+// storage to functions written this way, not to `export function handler(event)`.
 
 const CONRAD = "cfarinola@crownmerchantfinancial.com"; // already public on /card/conrad
 const FROM = "CMF Media <no-reply@crownmerchantfinancial.com>";
@@ -13,11 +16,7 @@ const EMAIL_RE = /^[^\s@<>"'`\\,;]+@[^\s@<>"'`\\,;]+\.[^\s@<>"'`\\,;]+$/;
 const MIN_FORM_ELAPSED_MS = 1500; // client enforces 2000; allow skew
 const MAX_PER_HOUR = 5; // per IP
 
-const reply = (statusCode, body) => ({
-  statusCode,
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
+const reply = (status, body) => Response.json(body, { status });
 
 /** One line of plain text, capped. */
 const line = (v, max) => String(v ?? "").replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, max);
@@ -79,11 +78,11 @@ async function email(request, rows) {
   if (!res.ok) throw new Error(`Resend ${res.status}`);
 }
 
-export async function handler(event) {
-  if (event.httpMethod !== "POST") return reply(405, { ok: false });
+export default async (req) => {
+  if (req.method !== "POST") return reply(405, { ok: false });
 
   let data;
-  try { data = JSON.parse(event.body || "{}"); } catch { data = null; }
+  try { data = await req.json(); } catch { data = null; }
   if (!data || typeof data !== "object" || Array.isArray(data)) return reply(400, { ok: false, reason: "invalid" });
 
   // Bot protection, same as the other forms: honeypot, then a time trap.
@@ -111,7 +110,7 @@ export async function handler(event) {
   if (request.email && !EMAIL_RE.test(request.email)) errors.push("email");
   if (errors.length) return reply(400, { ok: false, reason: "validation", errors });
 
-  const ip = event.headers["x-nf-client-connection-ip"] || (event.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  const ip = req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   if (await overLimit(ip)) return reply(429, { ok: false, reason: "limit" });
 
   const rows = [
@@ -131,4 +130,4 @@ export async function handler(event) {
   });
   if (results[1].status === "rejected" && results[2].status === "rejected") return reply(502, { ok: false, reason: "delivery" });
   return reply(200, { ok: true });
-}
+};
