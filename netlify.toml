@@ -308,6 +308,12 @@
   to = "/research/why-owner-operators-say-no.html"
   status = 200
 
+# CMF Media: Conrad's interviews with Chicago business owners. The list lives in js/media-interviews.js.
+[[redirects]]
+  from = "/media"
+  to = "/media/index.html"
+  status = 200
+
 [[redirects]]
   from = "/investors"
   to = "/investors/index.html"

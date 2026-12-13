@@ -52,3 +52,12 @@ separate from the CMF site.
   sign a fresh RFC 3339 UTC timestamp with the matching private key (not stored in the repo; a new key pair can replace
   the file), POST `{domain, timestamp, signed_timestamp (hex)}` to `https://registry.modelcontextprotocol.io/v0/auth/http`,
   then POST `server.json` to `/v0/publish` with the returned token.
+
+## CMF Media (Dec 13 2026)
+
+- `/media`: Conrad Farinola interviews Chicago business owners on video. To add an interview, add one entry at the top of
+  `js/media-interviews.js` (the fields are explained there; YouTube and Vimeo play on the page, other links open in a new
+  tab) and run `npx vitest run tests/media.test.ts`. With the list empty the page shows "First interviews coming soon".
+- Interview requests go to `netlify/functions/media-request.mjs`: saved in the `media-requests` Netlify Blobs store, posted to
+  the Telegram group and emailed to Conrad. The page promises owners their details are only used to set up the interview, so
+  never send them to `lead.mjs`, the CMF app or any lead list.

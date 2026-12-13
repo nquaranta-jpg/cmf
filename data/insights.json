@@ -2,6 +2,14 @@
   "_readme": "Fallback snapshot only. The live source is the Google Sheet 'CMF Website: Insights & News' (https://docs.google.com/spreadsheets/d/1oQ734CY_Grh1pPM08VTEqC0q6J6QCt5wOnBni60PiM0/edit), read by netlify/functions/insights.mjs. This file is shown only if the sheet can't be read. Keep it roughly in sync. Do not add posts from nicholasquaranta.com; the blog stays separate.",
   "items": [
     {
+      "type": "News",
+      "category": "Company",
+      "title": "Introducing CMF Media",
+      "summary": "Conrad Farinola is going around Chicago interviewing business owners on video so they can tell their story. If you own a business in the city, you can ask to be interviewed.",
+      "url": "/media",
+      "date": "2026-12-13"
+    },
+    {
       "type": "Insight",
       "category": "Research",
       "title": "Why Owner-Operators Say No",
