@@ -44,12 +44,15 @@ describe("interview requests", () => {
 
   const send = async (over: Record<string, unknown> = {}, method = "POST") => {
     // @ts-expect-error plain .mjs without types
-    const { handler } = await import("../netlify/functions/media-request.mjs");
-    return handler({
-      httpMethod: method,
+    const fn = await import("../netlify/functions/media-request.mjs");
+    // Netlify gives Blobs storage only to the default-export format; with a `handler` export nothing is saved.
+    expect(fn.handler).toBeUndefined();
+    const res: Response = await fn.default(new Request("https://x.test/.netlify/functions/media-request", {
+      method,
       headers: { "x-nf-client-connection-ip": "127.0.0.1" },
-      body: JSON.stringify({ name: "Test Owner", business: "Test_Shop <b>", phone: "(312) 555-0100", email: "owner@shop.test", story: "Two\nlines", formElapsedMs: 9000, ...over }),
-    });
+      body: method === "GET" ? undefined : JSON.stringify({ name: "Test Owner", business: "Test_Shop <b>", phone: "(312) 555-0100", email: "owner@shop.test", story: "Two\nlines", formElapsedMs: 9000, ...over }),
+    }));
+    return { statusCode: res.status, body: await res.text() };
   };
 
   it("saves the request, posts to Telegram and emails Conrad, and touches nothing else", async () => {
