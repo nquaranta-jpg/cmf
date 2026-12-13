@@ -34,8 +34,8 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
-function json(statusCode, body, headers) {
-  return { statusCode, headers: { ...CORS, "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) };
+function json(status, body) {
+  return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
 // ── Sessions ─────────────────────────────────────────────────
@@ -61,8 +61,8 @@ function verifyToken(token) {
     return null;
   }
 }
-function bearer(event) {
-  const h = event.headers["authorization"] || "";
+function bearer(req) {
+  const h = req.headers.get("authorization") || "";
   return h.startsWith("Bearer ") ? h.slice(7) : "";
 }
 
@@ -139,27 +139,29 @@ function toCsv(rows, columns) {
 }
 
 // ── Handler ──────────────────────────────────────────────────
-export async function handler(event) {
-  if (event.httpMethod === "OPTIONS") return { statusCode: 200, headers: CORS, body: "" };
+// Keep the `export default async (req) => Response` format: Netlify gives it the
+// Blobs storage that the wrong-PIN lockout (lib/pin.mjs) needs. `export function handler(event)` gets none.
+export default async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: CORS });
 
-  const action = (event.queryStringParameters || {}).action;
+  const action = new URL(req.url).searchParams.get("action");
 
   try {
-    if (action === "login" && event.httpMethod === "POST") return await login(event);
-    if (action === "bootstrap" && event.httpMethod === "GET") return await bootstrap(event);
-    if (action === "update-lead" && event.httpMethod === "POST") return await updateLead(event);
-    if (action === "export" && event.httpMethod === "GET") return await exportCsv(event);
+    if (action === "login" && req.method === "POST") return await login(req);
+    if (action === "bootstrap" && req.method === "GET") return await bootstrap(req);
+    if (action === "update-lead" && req.method === "POST") return await updateLead(req);
+    if (action === "export" && req.method === "GET") return await exportCsv(req);
     return json(400, { error: "Unknown action" });
   } catch (err) {
     console.error("launch-api error:", err);
     return json(500, { error: "Server error" });
   }
-}
+};
 
-async function login(event) {
+async function login(req) {
   let body;
   try {
-    body = JSON.parse(event.body);
+    body = await req.json();
   } catch {
     return json(400, { error: "Invalid JSON" });
   }
@@ -211,14 +213,14 @@ async function login(event) {
   return json(401, { error: "Invalid email or password." });
 }
 
-async function requireClient(event) {
-  const payload = verifyToken(bearer(event));
+async function requireClient(req) {
+  const payload = verifyToken(bearer(req));
   if (!payload) return { error: json(401, { error: "Session expired. Please sign in again." }) };
   return { payload };
 }
 
-async function bootstrap(event) {
-  const { payload, error } = await requireClient(event);
+async function bootstrap(req) {
+  const { payload, error } = await requireClient(req);
   if (error) return error;
 
   if (payload.demo) {
@@ -239,13 +241,13 @@ async function bootstrap(event) {
   });
 }
 
-async function updateLead(event) {
-  const { payload, error } = await requireClient(event);
+async function updateLead(req) {
+  const { payload, error } = await requireClient(req);
   if (error) return error;
 
   let body;
   try {
-    body = JSON.parse(event.body);
+    body = await req.json();
   } catch {
     return json(400, { error: "Invalid JSON" });
   }
@@ -279,11 +281,11 @@ async function updateLead(event) {
 // Admin CSV export, gated by the same DASHBOARD_PIN the internal
 // dashboard uses. Header X-Dashboard-Pin only: a ?pin= query string would
 // land in server logs and browser history.
-async function exportCsv(event) {
-  const pinCheck = await checkPin(event.headers["x-dashboard-pin"], event.headers);
+async function exportCsv(req) {
+  const pinCheck = await checkPin(req.headers.get("x-dashboard-pin"), req.headers);
   if (!pinCheck.ok) return json(pinCheck.status, { error: pinCheck.error });
 
-  const type = (event.queryStringParameters || {}).type || "submissions";
+  const type = new URL(req.url).searchParams.get("type") || "submissions";
   let rows, columns, filename;
   try {
     if (type === "leads") {
@@ -306,13 +308,12 @@ async function exportCsv(event) {
     return json(500, { error: "Export failed — are the launch_ tables created? Run supabase/launch_schema.sql." });
   }
 
-  return {
-    statusCode: 200,
+  return new Response(toCsv(rows, columns), {
+    status: 200,
     headers: {
       ...CORS,
       "Content-Type": "text/csv",
       "Content-Disposition": `attachment; filename="${filename}"`,
     },
-    body: toCsv(rows, columns),
-  };
+  });
 }
