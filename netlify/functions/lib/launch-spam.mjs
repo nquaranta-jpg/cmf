@@ -71,8 +71,10 @@ export async function verifyTurnstile(token, ip) {
   }
 }
 
-export function clientIp(event) {
-  return (event.headers["x-forwarded-for"] || "").split(",")[0].trim()
-    || event.headers["client-ip"]
+/** Netlify's own header first: a caller can make up x-forwarded-for to dodge the limit. */
+export function clientIp(headers) {
+  return headers.get("x-nf-client-connection-ip")
+    || (headers.get("x-forwarded-for") || "").split(",")[0].trim()
+    || headers.get("client-ip")
     || "unknown";
 }
