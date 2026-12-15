@@ -73,3 +73,13 @@ it("assistants find them in the site search", () => {
   expect(search(index, "SBA loan life insurance collateral assignment")[0]!.url).toMatch(/\/sba-life-insurance$/);
   expect(search(index, "should I replace or keep my policy surrender charge")[0]!.url).toMatch(/\/policy-review$/);
 });
+
+// NAIC chart LI-30 (Fall 2023): some states only have a rule for replacements, so "every state" is wrong.
+it("the free-look answer says what the state rules say, with its source", () => {
+  for (const f of ["policy-review.html", "products/term-life.html"]) {
+    const html = read(f);
+    expect(html.match(/In most states a new individual life policy comes with a free-look period of at least 10 days/g), f).toHaveLength(2);
+    expect(html, f).not.toMatch(/every state gives/i);
+    expect(html, f).toContain("content.naic.org/sites/default/files/model-law-chart-li-30-life-insurance-disclosure-provisions.pdf");
+  }
+});
