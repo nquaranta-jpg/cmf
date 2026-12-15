@@ -61,3 +61,16 @@ separate from the CMF site.
 - Interview requests go to `netlify/functions/media-request.mjs`: saved in the `media-requests` Netlify Blobs store, posted to
   the Telegram group and emailed to Conrad. The page promises owners their details are only used to set up the interview, so
   never send them to `lead.mjs`, the CMF app or any lead list.
+
+## Quote requests into the CMF app, guide pages, public files (Dec 15 2026)
+
+- `netlify/functions/lib/siteleads.mjs` decides what `lead.mjs` (and the no-JavaScript fallback) posts to the app's
+  `/api/site-leads`. Video leads always go, unchanged. Every other quote request goes only with `ALL_LEADS_TO_APP=on`, with
+  `channel` and `page`; turn it on after the app takes those fields. Text sign-ups, workshops, careers, media, investors and
+  Launch never go. `js/masthead.js` remembers how a visit began (this tab only) and the forms send it.
+- A page with its own quote form: give the form an id ending in `LeadForm`, load `js/form.js`, and put the page's name in
+  `data-default` on the hidden `utm_source` so Telegram and the dashboard show it. See `/sba-life-insurance`, `/policy-review`.
+- `/sba-life-insurance` quotes SBA SOP 50 10 8.1 (effective Oct 1 2026). When SBA issues a new version, recheck Section A,
+  Ch. 5, "Life Insurance" and the date on the page. CMF is not a lender: never offer or promise a loan there.
+- The whole repo is published. A new top-level file or folder must be blocked in `netlify.toml` or added to the public list
+  in `tests/public-files.test.ts`, which fails until it is one or the other.

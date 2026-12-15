@@ -406,6 +406,17 @@
   to = "/vgli-calculator.html"
   status = 200
 
+# For owners whose SBA lender asked for life insurance, and for people who already own a policy.
+[[redirects]]
+  from = "/sba-life-insurance"
+  to = "/sba-life-insurance.html"
+  status = 200
+
+[[redirects]]
+  from = "/policy-review"
+  to = "/policy-review.html"
+  status = 200
+
 [[redirects]]
   from = "/privacy"
   to = "/privacy.html"
