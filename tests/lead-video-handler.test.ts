@@ -142,6 +142,21 @@ describe("lead handler and the app", () => {
       }
     });
 
+    it("never sends the tobacco, sex or other answers from the quote tool", async () => {
+      vi.stubEnv("ALL_LEADS_TO_APP", "on");
+      const { app, telegram } = await run({ ...direct, quote: { goal: "term-life", tobacco: "yes", gender: "female", termLength: 20, estimateLabel: "$40 - $60" } }, quotePage);
+      expect(telegram[0]!.body.text).toContain("Tobacco");
+      expect(Object.keys(app[0]!.body).sort()).toEqual(["about", "channel", "email", "name", "page", "phone", "platform", "sms_consent", "video"]);
+      expect(rawApp[0]).not.toMatch(/tobacco|smok|female|gender|estimate|\$40/i);
+    });
+
+    it("a malformed visit record never costs the lead", async () => {
+      vi.stubEnv("ALL_LEADS_TO_APP", "on");
+      const unprintable = { toString: 1, valueOf: 1 }; // String() throws on this
+      const { res, telegram } = await run({ ...direct, arrival: { utm_source: unprintable, referrer: unprintable } }, quotePage);
+      expect([res.statusCode, telegram.length]).toEqual([200, 1]);
+    });
+
     it.each([503, 0])("keeps the lead when the app answers %i", async (status) => {
       vi.stubEnv("ALL_LEADS_TO_APP", "on");
       appStatus = status; // 0: unreachable

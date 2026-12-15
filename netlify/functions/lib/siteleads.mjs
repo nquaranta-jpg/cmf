@@ -87,9 +87,15 @@ export function appLeadPayload(d, productLabel, { formPage = "", env = process.e
   };
 }
 
-/** Starts sending the lead to the app when it belongs there. Null, or a promise that never rejects and ends within
- *  5 seconds. Await it before returning: Netlify freezes a function's leftover work. */
+/** Starts sending the lead to the app when it belongs there. Never throws. Null, or a promise that never rejects and ends
+ *  within 5 seconds. Await it before returning: Netlify freezes a function's leftover work. */
 export function sendToApp(d, productLabel, { formPage = "", env = process.env } = {}) {
-  const payload = appLeadPayload(d, productLabel, { formPage, env });
-  return payload && sendVideoLead(payload, { key: env.CMF_SITE_KEY, base: env.CMF_APP_URL });
+  try {
+    const payload = appLeadPayload(d, productLabel, { formPage, env });
+    return payload && sendVideoLead(payload, { key: env.CMF_SITE_KEY, base: env.CMF_APP_URL });
+  } catch (err) {
+    // Junk in the tags (the browser sends them as they are) must not stop Telegram from getting the lead.
+    console.error("site lead: not sent to the app:", err?.name || err);
+    return null;
+  }
 }
