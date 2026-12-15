@@ -699,6 +699,7 @@ function submitQuoteLead(form, btn, originalText, data, startedAt) {
   var formElapsedMs = startedAt ? Date.now() - startedAt : 0;
   var conversionValue = parseFloat(state.coverage) || 1.0;
   var contentName = PRODUCTS[state.product].name + " Quote (Pick Your Policy)";
+  var visit = window.cmfArrival ? window.cmfArrival() : {}; // js/masthead.js
 
   fetch("/.netlify/functions/lead", {
     method: "POST",
@@ -712,6 +713,8 @@ function submitQuoteLead(form, btn, originalText, data, startedAt) {
       productInterest: state.product,
       timeline: data.get("timeline"),
       smsConsent: data.get("smsConsent") === "yes",
+      page: visit.page,
+      arrival: visit.arrival,
       utm_source: data.get("utm_source"),
       utm_medium: data.get("utm_medium"),
       utm_campaign: data.get("utm_campaign"),

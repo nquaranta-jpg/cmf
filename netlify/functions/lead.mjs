@@ -1,42 +1,17 @@
 import { getStore } from "@netlify/blobs";
 import { limitKey } from "./lib/limitkey.mjs";
 import { getSupabase } from "./lib/supabase.mjs";
-import { isVideoLead, sendVideoLead, videoLeadPayload } from "./lib/videolead.mjs";
+import { cleanPhone, cleanText } from "./lib/leadclean.mjs";
+import { PRODUCT_LABELS, pageOfUrl, sendToApp } from "./lib/siteleads.mjs";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_GROUP_CHAT_ID = process.env.TELEGRAM_GROUP_CHAT_ID;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID; // fallback
 
-const PRODUCT_LABELS = {
-  "final-expense": "Final Expense",
-  "term-life": "Term Life",
-  "annuity": "Annuity",
-  "iul": "Indexed Universal Life (IUL)",
-  "not-sure": "General Inquiry",
-  // Homepage forms send human-readable values
-  "Final Expense": "Final Expense",
-  "Term Life": "Term Life",
-  "Annuity": "Annuity",
-  "IUL": "Indexed Universal Life (IUL)",
-  "Not sure": "General Inquiry",
-};
-
 // Bot protection thresholds + format checks
 const MIN_FORM_ELAPSED_MS = 1500; // client enforces 2000; allow some skew
 const EMAIL_RE = /^[^\s@<>"'`\\]+@[^\s@<>"'`\\]+\.[^\s@<>"'`\\]+$/;
 
-// Lead fields end up in the /dashboard page and the Telegram alert. Strip
-// markup characters and cap length before anything uses them, so a crafted
-// submission can't plant script in the dashboard (stored XSS).
-function cleanText(v, max) {
-  if (v == null || v === "") return v;
-  const s = String(v).replace(/[<>"`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
-  return s || null;
-}
-function cleanPhone(v) {
-  if (v == null) return v;
-  return String(v).replace(/[^0-9+().\- x]/gi, "").trim().slice(0, 25);
-}
 const URL_IN_NAME_RE = /https?:\/\/|www\.|\.(com|net|org|biz|info|ru|cn|io|xyz)\b/i;
 
 // Per-IP rate limit. Netlify only gives Blobs storage to functions written as
@@ -319,10 +294,8 @@ export default async (req) => {
     console.error("Supabase error:", err);
   }
 
-  // ── From one of Nick's videos: into the CMF app too (runs alongside Telegram) ──
-  const toApp = isVideoLead(data)
-    ? sendVideoLead(videoLeadPayload(data, productLabel), { key: process.env.CMF_SITE_KEY, base: process.env.CMF_APP_URL })
-    : null;
+  // ── Into the CMF app too: video leads always, every quote request once ALL_LEADS_TO_APP=on (runs alongside Telegram) ──
+  const toApp = sendToApp(data, productLabel, { formPage: pageOfUrl(req.headers.get("referer")) });
 
   // ── 2. Telegram message with CLAIM button ──
   const chatId = TELEGRAM_GROUP_CHAT_ID || TELEGRAM_CHAT_ID;

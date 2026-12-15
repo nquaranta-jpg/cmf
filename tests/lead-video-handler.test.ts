@@ -27,18 +27,23 @@ const form = (over: Record<string, unknown> = {}, headers: Record<string, string
 
 describe("lead handler and the app", () => {
   let calls: { url: string; body: any }[] = [];
+  let rawApp: string[] = [];
   let appStatus = 200;
 
   beforeEach(() => {
     calls = [];
+    rawApp = [];
     appStatus = 200;
     blobs.clear();
     vi.stubEnv("CMF_SITE_KEY", "test");
+    vi.stubEnv("ALL_LEADS_TO_APP", "");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "");
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", async (url: string, init: any) => {
       calls.push({ url: String(url), body: JSON.parse(init.body) });
+      if (String(url).includes("/api/site-leads")) rawApp.push(init.body);
+      if (String(url).includes("/api/site-leads") && !appStatus) throw new TypeError("fetch failed");
       return String(url).includes("/api/site-leads")
         ? new Response("{}", { status: appStatus })
         : Response.json({ ok: true, result: { message_id: 1, chat: { id: 1 } } });
@@ -76,6 +81,82 @@ describe("lead handler and the app", () => {
   it("leaves every other lead as it was", async () => {
     const { res, app, telegram } = await run({ utm_source: "", utm_medium: "", utm_campaign: "" });
     expect([res.statusCode, app.length, telegram.length]).toEqual([200, 0, 1]);
+  });
+
+  // Byte for byte: the app has been taking exactly this since Dec 12, and the new switch must not change it.
+  it.each(["", "on"])("a video lead is the same bytes with ALL_LEADS_TO_APP=%j", async (flag) => {
+    vi.stubEnv("ALL_LEADS_TO_APP", flag);
+    await run({ page: "/quote", arrival: { referrer: "www.google.com" } }, { referer: "https://crownmerchantfinancial.com/quote" });
+    expect(rawApp).toEqual(['{"name":"Mia Deli","email":"mia@acme-deli.test","phone":"(312) 555-0391","video":"kalshi-microinsurance","platform":"linkedin","about":"Term Life, age 40-49, $250,000.","sms_consent":true}']);
+  });
+
+  describe("every quote request, once it is turned on", () => {
+    const direct = { utm_source: "", utm_medium: "", utm_campaign: "" };
+    const quotePage = { referer: "https://crownmerchantfinancial.com/quote" };
+
+    it("sends nothing but video leads until the switch says on", async () => {
+      for (const v of ["", "off", "true", "1"]) {
+        vi.stubEnv("ALL_LEADS_TO_APP", v);
+        blobs.clear();
+        expect((await run(direct, quotePage)).app, v).toHaveLength(0);
+      }
+    });
+
+    it("says how they found us and which page, and still tells Telegram", async () => {
+      vi.stubEnv("ALL_LEADS_TO_APP", "on");
+      const { res, app, telegram } = await run({ ...direct, page: "/for/founders", arrival: { referrer: "www.google.com" } }, quotePage);
+      expect([res.statusCode, telegram.length]).toEqual([200, 1]);
+      expect(app.map((c) => c.body)).toEqual([{
+        name: "Mia Deli", email: "mia@acme-deli.test", phone: "(312) 555-0391", video: "", platform: "",
+        about: "Term Life, age 40-49, $250,000.", sms_consent: true, channel: "search", page: "/for/founders",
+      }]);
+    });
+
+    it("falls back to the page the request came from, and to website", async () => {
+      vi.stubEnv("ALL_LEADS_TO_APP", "on");
+      for (const page of [undefined, "javascript:alert(1)", "//evil.test", "/society", 7]) {
+        blobs.clear();
+        calls = [];
+        const { app } = await run({ ...direct, page, arrival: "x" }, { referer: "https://crownmerchantfinancial.com/products/term-life?gclid=1" });
+        expect([app[0]!.body.page, app[0]!.body.channel]).toEqual(["/products/term-life", "website"]);
+      }
+    });
+
+    it("never sends a text sign-up, or a form on a page that isn't about a quote", async () => {
+      vi.stubEnv("ALL_LEADS_TO_APP", "on");
+      // What sms.html posts: no product.
+      const sms = await run({ ...direct, productInterest: undefined, ageRange: undefined, coverageAmount: undefined, timeline: undefined }, { referer: "https://crownmerchantfinancial.com/sms" });
+      expect([sms.res.statusCode, sms.app.length, sms.telegram.length]).toEqual([200, 0, 1]);
+      for (const p of ["/sms", "/society/workshops", "/agents", "/investors", "/media", "/launch/leads", "/onboarding/"]) {
+        blobs.clear();
+        expect((await run(direct, { referer: `https://crownmerchantfinancial.com${p}` })).app, p).toHaveLength(0);
+      }
+      expect((await run({ ...direct, productInterest: "constructor" }, quotePage)).app).toHaveLength(0);
+    });
+
+    it("never sends one that failed a check", async () => {
+      vi.stubEnv("ALL_LEADS_TO_APP", "on");
+      for (const bad of [{ botField: "spam" }, { formElapsedMs: 10 }, { phone: "12" }, { email: "x@mailinator.com" }, { utm_source: "google", utm_medium: "cpc" }]) {
+        const { res, app } = await run({ ...direct, ...bad }, quotePage);
+        expect([res.statusCode, app.length]).toEqual([400, 0]);
+      }
+    });
+
+    it.each([503, 0])("keeps the lead when the app answers %i", async (status) => {
+      vi.stubEnv("ALL_LEADS_TO_APP", "on");
+      appStatus = status; // 0: unreachable
+      const { res, telegram } = await run(direct, quotePage);
+      expect([res.statusCode, telegram.length]).toEqual([200, 1]);
+    });
+
+    it("gives the app five seconds, and asks it while Telegram is being told", async () => {
+      vi.stubEnv("ALL_LEADS_TO_APP", "on");
+      const timeout = vi.spyOn(AbortSignal, "timeout");
+      const { app } = await run(direct, quotePage);
+      expect(app).toHaveLength(1);
+      expect(timeout.mock.calls).toEqual([[5000]]);
+      expect(calls.findIndex((c) => c.url.includes("site-leads"))).toBeLessThan(calls.findIndex((c) => c.url.includes("telegram")));
+    });
   });
 
   it("still thanks the visitor and tells Telegram when the app is down", async () => {
