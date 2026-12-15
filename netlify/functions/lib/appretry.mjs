@@ -53,6 +53,9 @@ async function tellTeam(count, env) {
   if (!res.ok) throw new Error(`Telegram ${res.status}`);
 }
 
+/** The same for one person however they typed their number. */
+const phoneOf = (e) => String(e.payload?.phone ?? "").replace(/\D/g, "").slice(-10);
+
 /** One run over everything kept. Returns counts only. */
 export async function retryKept(env = process.env) {
   const started = Date.now();
@@ -78,17 +81,21 @@ export async function retryKept(env = process.env) {
     }
   }
 
-  // The one that has waited longest first, one at a time: two requests from one person must not race each other.
+  // The one that has waited longest first, one at a time: two requests from one person must not race each other. The app
+  // checks for the number, then adds the lead, so both could be added. After a lost answer the app may still be working
+  // on that person, so their other requests wait for a later run.
+  const busy = new Set(entries.filter((e) => e.unsure && started - Date.parse(e.tried) < LANDED_MS).map(phoneOf));
   const waiting = entries.filter((e) => !over.includes(e) && sendingOn(e.payload, env)).sort((a, b) => a.tried.localeCompare(b.tried));
   for (const { key, ...entry } of waiting) {
     const now = Date.now();
     if (now - started > BUDGET_MS) break;
-    if (isOver(entry, now) || now - Date.parse(entry.tried) < LANDED_MS) continue;
+    if (busy.has(phoneOf(entry)) || isOver(entry, now) || now - Date.parse(entry.tried) < LANDED_MS) continue;
     try {
       // Written before the try: if this function dies halfway, the request counts as one that may have landed.
       const tried = new Date(now).toISOString();
       await store.setJSON(key, { ...entry, tried, unsure: chicagoDay(now) });
       const answer = await postLead(entry.payload, { key: env.CMF_SITE_KEY, base: env.CMF_APP_URL });
+      if (answer === "unsure") busy.add(phoneOf(entry));
       if (answer === "not-taken") await store.setJSON(key, { ...entry, tried });
       if (answer === "taken" || answer === "refused") {
         await store.delete(key);

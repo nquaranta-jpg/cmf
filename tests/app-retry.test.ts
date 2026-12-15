@@ -225,6 +225,41 @@ describe("a quote request the app missed", () => {
     expect([posts.length, kept().length]).toEqual([1, 1]);
   });
 
+  it("after a lost answer, the same person's other request waits for a later run, and nobody else's does", async () => {
+    await ask();
+    pass(1000);
+    await ask({ phone: "+1 312.555.0391", productInterest: "iul" });
+    pass(1000);
+    await ask({ name: "Lou Grocer", phone: "(312) 555-0392", email: "lou@grocer.test" });
+    posts = [];
+    const sent = () => posts.map((p) => { const b = JSON.parse(p); return `${b.phone} ${b.about.includes("IUL") ? "iul" : "term"}`; });
+    mode = "answer-lost";
+    pass(10 * MINUTE);
+    await run();
+    expect(sent()).toEqual(["(312) 555-0391 term", "(312) 555-0392 term"]);
+    mode = "up";
+    posts = [];
+    pass(10 * MINUTE);
+    await run();
+    expect(sent().sort()).toEqual(["(312) 555-0391 term", "(312) 555-0392 term", "+1 312.555.0391 iul"]);
+    expect(kept()).toEqual([]);
+  });
+
+  it("an older request waits while the same person's new one may still be on its way in", async () => {
+    await ask();
+    pass(9.5 * MINUTE);
+    mode = "answer-lost";
+    await ask({ productInterest: "iul" });
+    posts = [];
+    mode = "up";
+    pass(0.5 * MINUTE);
+    await run();
+    expect([posts.length, kept().length]).toEqual([0, 2]);
+    pass(10 * MINUTE);
+    await run();
+    expect([posts.length, kept().length]).toEqual([2, 0]);
+  });
+
   it("after 3 days deletes them and tells the team one plain line with the count", async () => {
     await ask();
     await ask({ name: "Lou Grocer", phone: "(312) 555-0392", email: "lou@grocer.test" });
