@@ -101,8 +101,8 @@ describe("the site remembers how a visit began", () => {
 
 it("workshop, media, investor, guide and Launch forms have no way into the app", () => {
   const dir = join(root, "netlify/functions");
-  const senders = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && /siteleads|videolead|site-leads/.test(readFileSync(join(dir, f), "utf8")));
-  expect(senders.sort()).toEqual(["lead.mjs", "submission-created.mjs"]);
+  const senders = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && /siteleads|videolead|appretry|site-leads|app-retry/.test(readFileSync(join(dir, f), "utf8")));
+  expect(senders.sort()).toEqual(["app-retry.mjs", "lead.mjs", "submission-created.mjs"]);
 });
 
 describe("the no-JavaScript fallback form", () => {

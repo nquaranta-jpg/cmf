@@ -6,7 +6,7 @@
 //
 // Only real quote requests go: a post to the quote form that names a product. Text sign-ups (/sms), workshops,
 // careers, media interviews, investors and CMF Launch have their own forms and are never sent.
-import { isVideoLead, sendVideoLead, videoLeadPayload } from "./videolead.mjs";
+import { isVideoLead, postLead, videoLeadPayload } from "./videolead.mjs";
 
 /** The products a quote form can ask about, in plain words. Anything else isn't a quote request. */
 export const PRODUCT_LABELS = {
@@ -87,12 +87,20 @@ export function appLeadPayload(d, productLabel, { formPage = "", env = process.e
   };
 }
 
+/** Is sending this payload to the app switched on? Video leads (no channel) need only the key. */
+export const sendingOn = (payload, env = process.env) =>
+  Boolean(env.CMF_SITE_KEY) && (!payload.channel || low(env.ALL_LEADS_TO_APP) === "on");
+
 /** Starts sending the lead to the app when it belongs there. Never throws. Null, or a promise that never rejects and ends
- *  within 5 seconds. Await it before returning: Netlify freezes a function's leftover work. */
+ *  within 5 seconds. Await it before returning: Netlify freezes a function's leftover work. It gives null, or the lead to
+ *  hand to keepForRetry (appretry.mjs) when the app should have it and doesn't, or may not. */
 export function sendToApp(d, productLabel, { formPage = "", env = process.env } = {}) {
   try {
     const payload = appLeadPayload(d, productLabel, { formPage, env });
-    return payload && sendVideoLead(payload, { key: env.CMF_SITE_KEY, base: env.CMF_APP_URL });
+    if (!payload) return null;
+    const asked = new Date().toISOString();
+    return postLead(payload, { key: env.CMF_SITE_KEY, base: env.CMF_APP_URL }).then((answer) =>
+      answer === "taken" || answer === "refused" || !sendingOn(payload, env) ? null : { payload, asked, unsure: answer === "unsure" });
   } catch (err) {
     // Junk in the tags (the browser sends them as they are) must not stop Telegram from getting the lead.
     console.error("site lead: not sent to the app:", err?.name || err);

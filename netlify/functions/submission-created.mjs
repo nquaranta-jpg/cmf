@@ -5,6 +5,7 @@
 
 import { cleanPhone, cleanText } from "./lib/leadclean.mjs";
 import { PRODUCT_LABELS, pageOfUrl, sendToApp } from "./lib/siteleads.mjs";
+import { keepForRetry } from "./lib/appretry.mjs";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || "";
@@ -107,7 +108,8 @@ export async function handler(event) {
   try {
     return await notify(message, payload);
   } finally {
-    if (toApp) await toApp;
+    const missed = toApp && await toApp;
+    if (missed) await keepForRetry(missed, { event });
   }
 }
 

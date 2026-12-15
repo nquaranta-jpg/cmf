@@ -68,6 +68,9 @@ separate from the CMF site.
   `/api/site-leads`. Video leads always go, unchanged. Every other quote request goes only with `ALL_LEADS_TO_APP=on`, with
   `channel` and `page`; turn it on after the app takes those fields. Text sign-ups, workshops, careers, media, investors and
   Launch never go. `js/masthead.js` remembers how a visit began (this tab only) and the forms send it.
+- A lead the app missed is kept in the private `app-retry` Blobs store and retried every 10 minutes for up to 3 days
+  (`netlify/functions/app-retry.mjs`, logic in `lib/appretry.mjs`). The app tells a repeat by its note, which starts with the
+  Chicago day it arrived, so a try that may have landed is only repeated that same day. Never return or log what is stored.
 - A page with its own quote form: give the form an id ending in `LeadForm`, load `js/form.js`, and put the page's name in
   `data-default` on the hidden `utm_source` so Telegram and the dashboard show it. See `/sba-life-insurance`, `/policy-review`.
 - `/sba-life-insurance` quotes SBA SOP 50 10 8.1 (effective Oct 1 2026). When SBA issues a new version, recheck Section A,

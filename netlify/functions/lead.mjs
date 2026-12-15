@@ -3,6 +3,7 @@ import { limitKey } from "./lib/limitkey.mjs";
 import { getSupabase } from "./lib/supabase.mjs";
 import { cleanPhone, cleanText } from "./lib/leadclean.mjs";
 import { PRODUCT_LABELS, pageOfUrl, sendToApp } from "./lib/siteleads.mjs";
+import { keepForRetry } from "./lib/appretry.mjs";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_GROUP_CHAT_ID = process.env.TELEGRAM_GROUP_CHAT_ID;
@@ -109,7 +110,7 @@ async function checkRateLimit(ip) {
   }
 }
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
   }
@@ -370,7 +371,13 @@ export default async (req) => {
   } catch (err) {
     console.error("Telegram send failed:", err);
   }
-  if (toApp) await toApp; // unawaited, Netlify would freeze it mid-request
+  const missed = toApp && await toApp; // unawaited, Netlify would freeze it mid-request
+  if (missed) {
+    // Kept for app-retry.mjs. waitUntil saves it after the visitor has their answer.
+    const kept = keepForRetry(missed);
+    if (context?.waitUntil) context.waitUntil(kept);
+    else await kept;
+  }
 
   return reply(200, { ok: true });
 };
