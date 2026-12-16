@@ -2,6 +2,14 @@
   "_readme": "Fallback snapshot only. The live source is the Google Sheet 'CMF Website: Insights & News' (https://docs.google.com/spreadsheets/d/1oQ734CY_Grh1pPM08VTEqC0q6J6QCt5wOnBni60PiM0/edit), read by netlify/functions/insights.mjs. This file is shown only if the sheet can't be read. Keep it roughly in sync. Do not add posts from nicholasquaranta.com; the blog stays separate.",
   "items": [
     {
+      "type": "Insight",
+      "category": "Strategy",
+      "title": "Tentacles",
+      "summary": "Today's companies start in one vertical and use AI to branch into products no one else is building. Why that is the way out of a startup market where every idea has five competitors.",
+      "url": "/insights/tentacles",
+      "date": "2026-12-16"
+    },
+    {
       "type": "News",
       "category": "Company",
       "title": "Introducing CMF Media",
