@@ -184,6 +184,7 @@ nav.masthead .nav-links a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
+  margin-right: 1.5rem;
   color: var(--white);
   text-decoration: none;
   opacity: 0;
@@ -196,6 +197,7 @@ nav.masthead .nav-links a:hover {
   font-size: 1.15rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 nav.masthead.scrolled .mast-top {
@@ -362,13 +364,24 @@ nav.masthead .mobile-toggle {
 }
 
 /* ---------- Responsive ---------- */
+/* Eight links plus the compact logo need tighter gaps below full width */
+@media (max-width: 1400px) {
+  nav.masthead .nav-links {
+    gap: 1.9rem;
+  }
+}
+
 @media (max-width: 1160px) {
   nav.masthead,
   nav.masthead.scrolled {
     padding: 0 2rem;
   }
   nav.masthead .nav-links {
-    gap: 1.75rem;
+    gap: 1.15rem;
+  }
+  .mast-compact span {
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
   }
   .hero-bleed-inner {
     padding: 0 2rem 6rem;
