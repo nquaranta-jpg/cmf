@@ -278,6 +278,11 @@
   status = 200
 
 [[redirects]]
+  from = "/insights/tentacles"
+  to = "/insights/tentacles.html"
+  status = 200
+
+[[redirects]]
   from = "/insights/the-old-order"
   to = "/insights/the-old-order.html"
   status = 200
