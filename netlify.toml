@@ -2,7 +2,7 @@
   publish = "."
   # Static site, no bundling. check-rates fails the deploy only if
   # RATES_VERIFIED=true while src/mcp/config/rates.json is incomplete.
-  command = "node scripts/check-rates.mjs && node scripts/build-search-index.mjs"
+  command = "node scripts/check-rates.mjs && node scripts/build-static-insights.mjs && node scripts/build-search-index.mjs"
 
 # MCP connector function (netlify/functions/mcp.ts) is TypeScript + ESM and
 # imports the MCP SDK, so it needs esbuild. Scoped to this one function so the

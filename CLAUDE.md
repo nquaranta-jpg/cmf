@@ -22,6 +22,9 @@ apollo.com publishes its Insights & News:
    News section (latest three items that are not guides, since guides have
    their own homepage section) within about 5 minutes. Also add the same item
    to `data/insights.json`, the fallback snapshot used if the sheet can't be read.
+   Then run `node scripts/build-static-insights.mjs`: it writes the snapshot into the static HTML of `/insights`
+   and the Insights & News section of `llms.txt`, so AI crawlers that don't run JavaScript see every article
+   (`tests/insights-static.test.ts` fails if they are out of sync; the Netlify build also runs it).
 
 Do NOT add posts from Nick's personal blog (nicholasquaranta.com). The blog stays
 separate from the CMF site.
