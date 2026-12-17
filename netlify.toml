@@ -144,6 +144,68 @@
   status = 404
   force = true
 
+# Docs, config and source that live in the repo but aren't part of the site. tests/public-files.test.ts fails when
+# something new at the top level is neither blocked here nor listed there as public.
+[[redirects]]
+  from = "/README.md"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/dealvet/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/render.yaml"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/vitest.config.mts"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/chatgpt-plugin/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.claude/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.env.example"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.gitignore"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
 # Lending pages retired Oct 2026: CMF no longer arranges loans of any kind.
 # Serve a noindex "removed" page with a 404 so search engines drop the URLs.
 [[redirects]]
@@ -357,6 +419,17 @@
 [[redirects]]
   from = "/vgli-calculator"
   to = "/vgli-calculator.html"
+  status = 200
+
+# For owners whose SBA lender asked for life insurance, and for people who already own a policy.
+[[redirects]]
+  from = "/sba-life-insurance"
+  to = "/sba-life-insurance.html"
+  status = 200
+
+[[redirects]]
+  from = "/policy-review"
+  to = "/policy-review.html"
   status = 200
 
 [[redirects]]

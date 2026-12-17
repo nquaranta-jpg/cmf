@@ -886,14 +886,35 @@
   height: 50px;
 }
 
+/* Exactly three, filling the row (/sba-life-insurance, /policy-review) */
+.soc-pillars.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.soc-h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--navy);
+  margin-bottom: 0.75rem;
+}
+
+.soc-topics span a,
+.soc-consent a {
+  color: var(--blue);
+}
+
 @media (max-width: 1100px) {
-  .soc-pillars {
+  .soc-pillars,
+  .soc-pillars.three {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 640px) {
-  .soc-pillars {
+  .soc-pillars,
+  .soc-pillars.three {
     grid-template-columns: 1fr;
   }
   .soc-logos {

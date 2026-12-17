@@ -3,6 +3,10 @@
 // This is the fallback path (used when JS fails / is disabled). The primary
 // path goes through /.netlify/functions/lead.
 
+import { cleanPhone, cleanText } from "./lib/leadclean.mjs";
+import { PRODUCT_LABELS, pageOfUrl, sendToApp } from "./lib/siteleads.mjs";
+import { keepForRetry } from "./lib/appretry.mjs";
+
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || "";
 
@@ -96,6 +100,20 @@ export async function handler(event) {
     `📍 *Source:* Netlify Forms Fallback\n` +
     `⏰ *Time:* ${new Date().toLocaleString("en-US", { timeZone: "America/Chicago" })}`;
 
+  // Into the CMF app too, like the normal path (lead.mjs). Without JavaScript there are no tags to read, only the page.
+  const toApp = sendToApp({
+    name: cleanText(name, 120), email, phone: cleanPhone(phone), ageRange: cleanText(ageRange, 40), coverageAmount, productInterest,
+    smsConsent: payload.data.smsConsent === "yes",
+  }, PRODUCT_LABELS[productInterest], { formPage: pageOfUrl(payload.data.referrer) });
+  try {
+    return await notify(message, payload);
+  } finally {
+    const missed = toApp && await toApp;
+    if (missed) await keepForRetry(missed, { event });
+  }
+}
+
+async function notify(message, payload) {
   if (!TELEGRAM_CHAT_ID) {
     console.error("TELEGRAM_CHAT_ID env var not set. Lead received but not forwarded:", payload.data);
     return { statusCode: 200, body: "OK (no chat ID configured)" };

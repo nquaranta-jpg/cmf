@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import * as copy from "../src/mcp/config/copy.js";
+import { CARRIER_NAMES } from "./helpers";
 
-// Common life carriers. Extend if a new one shows up in the marketing materials.
-const CARRIER_NAMES = [
-  "Mutual of Omaha", "Americo", "Transamerica", "Foresters", "Aetna", "Gerber", "AIG", "Corebridge", "Prudential",
-  "Banner Life", "Legal & General", "Protective Life", "Lincoln Financial", "John Hancock", "Nationwide", "Ethos", "Ladder", "Haven Life",
-  "SBLI", "Pacific Life", "North American", "Royal Neighbors", "American Amicable", "Liberty Bankers", "CICA",
-  "Fidelity & Guaranty", "F&G", "Allianz", "Athene", "National Life", "Symetra", "Assurity", "Great Western",
-  "Columbian", "Baltimore Life", "Aflac", "Globe Life", "Colonial Penn", "Lumico", "Sagicor", "Bestow", "MassMutual",
-  "Northwestern Mutual", "New York Life", "State Farm", "Allstate", "Guardian", "Penn Mutual", "Ameritas", "Securian",
-  "Minnesota Life", "Principal", "Brighthouse", "Equitable", "Illinois Mutual", "Kansas City Life", "Occidental",
-];
 const BANNED_PHRASES = [/guaranteed/i, /best rates?/i, /lowest price/i, /cash value growth/i, /\d+% (return|growth)/i, /rate of return/i];
 const EM_DASH = /—/;
 
