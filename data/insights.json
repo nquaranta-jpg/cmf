@@ -3,6 +3,14 @@
   "items": [
     {
       "type": "Insight",
+      "category": "Company",
+      "title": "How We Run on AI",
+      "summary": "No ad spend in months, and sales are up. How a small Chicago agency uses AI at every step of selling, and what we would tell another small business.",
+      "url": "/insights/how-we-run-on-ai",
+      "date": "2026-12-17"
+    },
+    {
+      "type": "Insight",
       "category": "Strategy",
       "title": "Tentacles",
       "summary": "Today's companies start in one vertical and use AI to branch into products no one else is building. Why that is the way out of a startup market where every idea has five competitors.",
