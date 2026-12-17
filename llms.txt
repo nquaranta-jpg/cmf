@@ -30,6 +30,22 @@ Policies are issued by the insurance carrier, not by Crown Merchant Financial. E
 
 - [Client login](https://crownmerchantfinancial.com/clients): links to each carrier's policyholder portal.
 
+<!-- insights:static -->
+## Insights & News
+
+- [How We Run on AI](https://crownmerchantfinancial.com/insights/how-we-run-on-ai): No ad spend in months, and sales are up. How a small Chicago agency uses AI at every step of selling, and what we would tell another small business.
+- [Tentacles](https://crownmerchantfinancial.com/insights/tentacles): Today's companies start in one vertical and use AI to branch into products no one else is building. Why that is the way out of a startup market where every idea has five competitors.
+- [Introducing CMF Media](https://crownmerchantfinancial.com/media): Conrad Farinola is going around Chicago interviewing business owners on video so they can tell their story. If you own a business in the city, you can ask to be interviewed.
+- [Why Owner-Operators Say No](https://crownmerchantfinancial.com/research/why-owner-operators-say-no): CMF Working Paper No. 2026-01. We sorted 1,116 connected calls to new trucking authorities by what the owner said: 41% said no without a reason, 25% were already covered, and 23% agreed to talk again.
+- [Socialism Maxxing](https://crownmerchantfinancial.com/insights/socialism-maxxing): Support for socialism is at a record high and Democrats now hold Congress. How to insulate your business, position it for the money that follows, and get a seat at the table.
+- [The Old Order](https://crownmerchantfinancial.com/insights/the-old-order): Barnes & Noble tried to block Bezos. Now Amazon blocks AI agents. Why the people afraid of what's coming are the ones hitched to the old order.
+- [Gunboats and GPUs](https://crownmerchantfinancial.com/insights/gunboats-and-gpus): Grover Cleveland's cabinet was a JP Morgan org chart. Today the power broker is Silicon Valley, Wall Street is the contractor, and AI could reshape who holds power in five ways.
+- [Get a Life Insurance Estimate in ChatGPT](https://crownmerchantfinancial.com/insights/cmf-in-chatgpt): Crown Merchant Financial is now a plugin in ChatGPT. Ask for a term life or final expense estimate in plain English and get a real monthly range in seconds.
+- [Sold, Not Bought](https://crownmerchantfinancial.com/insights/sold-not-bought): AI agents will matter most in consumer finance, and it will be the last category they reach. Why financial products suit agents, what slows them down, and who it favors.
+- [Bermuda Triangles](https://crownmerchantfinancial.com/insights/bermuda-triangles): Pensions are moving to life insurers and the promises are moving to Bermuda. Why the new system works, what the fair criticism gets right, and where retirement capital is headed.
+- [Insurance Is the Last Moat](https://crownmerchantfinancial.com/insights/insurance-is-the-last-moat): How life insurance, private credit and asset management fused into one business, why the people who sell it still matter, and where the industry goes next.
+<!-- /insights:static -->
+
 ## Optional
 
 - [Insights & News](https://crownmerchantfinancial.com/insights)
