@@ -314,6 +314,11 @@
   status = 200
 
 [[redirects]]
+  from = "/research/farm-manure-energy-study"
+  to = "/research/farm-manure-energy-study.html"
+  status = 200
+
+[[redirects]]
   from = "/research/why-owner-operators-say-no"
   to = "/research/why-owner-operators-say-no.html"
   status = 200
