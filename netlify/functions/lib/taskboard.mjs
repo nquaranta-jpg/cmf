@@ -267,6 +267,12 @@ export async function withdrawBond(store, worker, stripe, now = Date.now()) {
  * verified afterwards ("evidence" checks run by the cron; "event" waits for a
  * funding event from CMF's systems).
  */
+/** "yes" | "not_yet" | "no" from an agent's answer, or "" when it's none of those. */
+export function normalizeOperating(v) {
+  const x = clean(v, 20).toLowerCase().replace(/[\s-]+/g, "_");
+  return x === "yes" || x === "no" || x === "not_yet" ? x : "";
+}
+
 export const TASK_TYPES = {
   carrier_phone: {
     label: "Carrier phone number",
@@ -298,12 +304,12 @@ export const TASK_TYPES = {
 
   business_check: {
     label: "Business check",
-    summary: "Confirm whether a business is operating, with links that show it.",
+    summary: "Say whether a business is operating, not yet operating, or closed, with links that show it.",
     verify: "evidence",
     input: ["business_name", "city", "state"],
     result: {
-      operating: '"yes" or "no"',
-      evidence_urls: "1 to 5 public links that show it (recent reviews, filings, listings); read automatically",
+      operating: '"yes" (open and active), "not_yet" (registered but not started: for a carrier, USDOT active with operating authority pending, no insurance on file and no inspections or mileage) or "no" (closed, dissolved, or USDOT/authority inactive or revoked)',
+      evidence_urls: "1 to 5 public links that show it (FMCSA or carrier lookup pages, recent reviews, filings, listings); read automatically",
       notes: "Optional: anything CMF should know",
     },
     validateInput(input) {
@@ -313,8 +319,8 @@ export const TASK_TYPES = {
     },
     precheck(result) {
       const errors = [];
-      const operating = clean(result.operating, 5).toLowerCase();
-      if (operating !== "yes" && operating !== "no") errors.push('operating must be "yes" or "no"');
+      const operating = normalizeOperating(result.operating);
+      if (!operating) errors.push('operating must be "yes", "not_yet" or "no"');
       const urls = Array.isArray(result.evidence_urls) ? result.evidence_urls : [];
       if (urls.length < 1 || urls.length > 5 || !urls.every(isHttpUrl)) errors.push("evidence_urls must be 1 to 5 http(s) links");
       if (errors.length) return { ok: false, errors };
@@ -751,6 +757,43 @@ export async function decide(store, taskId, decision, note, now = Date.now(), by
   await store.setJSON(`task/${t.id}`, t);
   if (w) await store.setJSON(`worker/${w.id}`, w);
   return out;
+}
+
+/**
+ * Admin override for an automatic or manual rejection that was wrong: marks
+ * that submission verified, closes the task as verified and owes the worker
+ * the payout (sent on the next payout run). `submittedAt` picks the
+ * submission; without it, the newest rejected one. Only for a task nobody is
+ * working on (open or closed) that has no verified answer yet.
+ */
+export async function overturn(store, taskId, submittedAt, note, now = Date.now()) {
+  const t = await getTask(store, taskId, now);
+  if (!t) return { error: "No such task" };
+  if (t.status !== "open" && t.status !== "closed") return { error: `Task is ${t.status}; only an open or closed task can have a rejection overturned` };
+  if (t.submissions.some((s) => s.decision === "verify")) return { error: "This task already has a verified answer" };
+  const rejected = t.submissions.filter((s) => s.decision === "reject");
+  const sub = submittedAt == null ? rejected.at(-1) : rejected.find((s) => s.at === Number(submittedAt));
+  if (!sub) return { error: "No rejected submission to overturn" };
+  const w = await getWorker(store, sub.worker_id);
+  sub.overturned = { at: now, previous_note: sub.note };
+  sub.decision = "verify";
+  sub.decided_at = now;
+  sub.decided_by = "admin";
+  sub.note = clean(note, 1000) || "Rejection overturned by CMF";
+  t.status = "verified";
+  t.verified_at = now;
+  t.claim = null;
+  t.auto = null;
+  const entry = { id: newId("l"), kind: "payout", worker_id: sub.worker_id, task_id: t.id, cents: t.payout_cents, status: "owed", tries: 0, created_at: now };
+  await store.setJSON(`ledger/${entry.id}`, entry);
+  if (w) {
+    w.counts.rejected = Math.max(0, (w.counts.rejected || 0) - 1);
+    w.counts.verified = (w.counts.verified || 0) + 1;
+  }
+  t.history.push({ at: now, event: "overturn", by: "admin", worker_id: sub.worker_id });
+  await store.setJSON(`task/${t.id}`, t);
+  if (w) await store.setJSON(`worker/${w.id}`, w);
+  return { task: t, worker: w, ledger: [entry] };
 }
 
 /**

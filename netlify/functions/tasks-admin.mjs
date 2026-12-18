@@ -5,6 +5,7 @@
 //   POST ?action=post      { tasks: [spec, ...] } or one spec
 //                          spec = { type, title, instructions?, input, payout_cents, bond_cents?, max_attempts?, expires_at? }
 //   POST ?action=decide    { task_id, decision: "verify" | "reject" | "fraud", note? }   override; verification is automatic
+//   POST ?action=overturn  { task_id, submitted_at?, note? }   a wrong rejection: verify that submission and owe the payout
 //   POST ?action=cancel    { task_id }
 //   POST ?action=surety    { worker_id, cents, ref }   a third-party surety bond (cents 0 clears it);
 //                          cash deposits arrive by themselves through Stripe Checkout
@@ -21,6 +22,7 @@ import {
   boardStats,
   postTasks,
   decide,
+  overturn,
   cancelTask,
   setSurety,
   setWorkerStatus,
@@ -67,6 +69,9 @@ export default async (req) => {
       }
       case "decide":
         out = await decide(store, body.task_id, body.decision, body.note, now);
+        break;
+      case "overturn":
+        out = await overturn(store, body.task_id, body.submitted_at, body.note, now);
         break;
       case "cancel":
         out = await cancelTask(store, body.task_id, now);
