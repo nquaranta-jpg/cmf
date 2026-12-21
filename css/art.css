@@ -93,3 +93,6 @@
   .art-send { padding: 1.5rem; }
   .art-figure .art-note { font-size: 17px; }
 }
+
+/* We buy and sell art too: said plainly next to the limits (Dec 21 2026) */
+.art-disclose { margin-top: 2rem; max-width: 46rem; line-height: 1.6; }
