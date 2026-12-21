@@ -26,6 +26,10 @@ Policies are issued by the insurance carrier, not by Crown Merchant Financial. E
 - [Indexed universal life](https://crownmerchantfinancial.com/products/iul)
 - [Fixed annuity](https://crownmerchantfinancial.com/products/annuity)
 
+## Art appraisals
+
+- [Art appraisals](https://crownmerchantfinancial.com/art-appraisals): in-person opinions of value in Chicago for paintings, drawings, prints, photographs and sculpture, plus written reports for insurance and for dividing an estate. Not for estate tax returns, donations over $5,000 or authentication. Separate from the insurance business.
+
 ## Existing clients
 
 - [Client login](https://crownmerchantfinancial.com/clients): links to each carrier's policyholder portal.
@@ -33,6 +37,7 @@ Policies are issued by the insurance carrier, not by Crown Merchant Financial. E
 <!-- insights:static -->
 ## Insights & News
 
+- [Introducing Art Appraisals](https://crownmerchantfinancial.com/art-appraisals): Bring us your painting, drawing, print, photograph or sculpture and find out what it's worth, in person in Chicago. Written reports are available for insurance and for dividing an estate.
 - [Farm Manure Energy Study](https://crownmerchantfinancial.com/research/farm-manure-energy-study): CMF Research is collecting gas samples from hog farms' manure storage with a renewable energy company. One sample, no cost, and we follow your biosecurity rules.
 - [How We Run on AI](https://crownmerchantfinancial.com/insights/how-we-run-on-ai): No ad spend in months, and sales are up. How a small Chicago agency uses AI at every step of selling, and what we would tell another small business.
 - [Tentacles](https://crownmerchantfinancial.com/insights/tentacles): Today's companies start in one vertical and use AI to branch into products no one else is building. Why that is the way out of a startup market where every idea has five competitors.
