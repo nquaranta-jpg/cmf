@@ -1,0 +1,95 @@
+/* ============================================
+   Art Appraisals (Dec 2026): /art-appraisals and the homepage band.
+   Builds on society.css (page) and strategy.css (homepage).
+   ============================================ */
+
+/* ---------- Annotated picture (hero and homepage) ---------- */
+.art-figure { margin: 0; }
+.art-figure svg { display: block; width: 100%; height: auto; }
+.art-figure .art-note { font-family: "Inter", sans-serif; font-size: 13px; font-weight: 500; fill: #d3dcef; }
+.art-figure .art-rule { stroke: var(--blue-light); stroke-width: 1; fill: none; }
+.art-figure .art-dot { fill: var(--blue-light); }
+
+/* ---------- Page hero ---------- */
+.soc-hero.art-hero .soc-hero-inner {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 4rem;
+  align-items: center;
+  max-width: 1264px;
+  padding-bottom: 5rem;
+}
+.art-hero h1 { max-width: 12ch; }
+.art-hero p.sub { margin-bottom: 2rem; }
+
+/* ---------- Services ---------- */
+.art-services { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--navy); }
+.art-service { display: flex; flex-direction: column; padding: 2rem 2rem 0.5rem; border-left: 1px solid #dfe4ec; }
+.art-service:first-child { border-left: 0; padding-left: 0; }
+.art-service:last-child { padding-right: 0; }
+.art-service h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.85rem; font-weight: 600; line-height: 1.15; color: var(--navy); margin-bottom: 0.4rem;
+}
+.art-service p.art-price { color: var(--blue); font-weight: 700; font-size: 1rem; margin-bottom: 1rem; }
+.art-service p { color: var(--text); margin-bottom: 1rem; }
+.art-service p.art-use { color: var(--slate); font-size: 0.95rem; }
+
+/* ---------- How it works ---------- */
+.art-how { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 4.5rem; align-items: start; }
+.art-send { background: var(--white); border: 1px solid #dfe4ec; padding: 2rem 2.1rem; }
+.art-send h3, .art-limits h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.6rem; font-weight: 600; line-height: 1.2; color: var(--navy); margin-bottom: 0.8rem;
+}
+.art-limits p { margin-bottom: 0.6rem; }
+.art-send ul, .art-limits ul { padding-left: 1.15rem; }
+.art-send li, .art-limits li { margin-bottom: 0.6rem; color: var(--text); }
+.art-send li::marker, .art-limits li::marker { color: var(--blue); }
+
+/* ---------- Before you book ---------- */
+.art-limits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; }
+
+/* ---------- Who you'll meet ---------- */
+.art-who { display: grid; grid-template-columns: 220px 1fr; gap: 3rem; align-items: center; }
+.art-who img { width: 220px; height: 220px; object-fit: cover; display: block; }
+.art-who p { max-width: 640px; margin-bottom: 1rem; }
+.art-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 1.5rem; }
+.art-fine { max-width: 860px; margin-top: 3.5rem; padding-top: 1.4rem; border-top: 1px solid #dfe4ec; color: var(--slate); font-size: 0.9rem; line-height: 1.65; }
+
+/* ---------- Homepage band ---------- */
+.art-band { background: var(--navy); color: #dfe6f5; padding: 5.5rem 2rem; }
+.art-band-grid { max-width: 1136px; margin: 0 auto; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 4.5rem; align-items: center; }
+.art-band .section-label { display: block; margin-bottom: 0.9rem; color: var(--blue-light); }
+.art-band h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 600; line-height: 1.15; color: var(--white);
+  margin-bottom: 1.1rem; text-wrap: balance;
+}
+.art-band p { color: #d3dcef; margin-bottom: 1.1rem; }
+.art-band .art-band-links { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; margin-top: 1.6rem; }
+.art-band .art-band-btn {
+  display: inline-flex; padding: 0.95rem 1.8rem; background: var(--blue-light); color: var(--navy);
+  font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: background 0.2s;
+}
+.art-band .art-band-btn:hover { background: #a9c8ff; }
+.art-band .art-band-tel { color: var(--blue-light); font-weight: 600; text-decoration: none; }
+.art-band .art-band-tel:hover { text-decoration: underline; }
+.art-band a:focus-visible, .art-hero a:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+
+@media (max-width: 960px) {
+  .soc-hero.art-hero .soc-hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .art-hero .art-figure, .art-band .art-figure { max-width: 520px; }
+  .art-services, .art-limits { grid-template-columns: 1fr; gap: 0; }
+  .art-service, .art-service:first-child { border-left: 0; border-bottom: 1px solid #dfe4ec; padding: 1.75rem 0 1rem; }
+  .art-limits { gap: 2rem; }
+  .art-how, .art-band-grid { grid-template-columns: 1fr; gap: 2.75rem; }
+}
+@media (max-width: 640px) {
+  .soc-hero.compact.art-hero .soc-hero-inner { padding: 8.5rem 1.25rem 3rem; }
+  .art-band { padding: 4rem 1.25rem; }
+  .art-who { grid-template-columns: 1fr; gap: 1.75rem; }
+  .art-who img { width: 150px; height: 150px; }
+  .art-send { padding: 1.5rem; }
+  .art-figure .art-note { font-size: 17px; }
+}
