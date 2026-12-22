@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import vm from "node:vm";
 // @ts-expect-error plain .mjs without types
-import { isVideoLead, sendVideoLead, videoLeadPayload } from "../netlify/functions/lib/videolead.mjs";
+import { isVideoLead, postLead, videoLeadPayload } from "../netlify/functions/lib/videolead.mjs";
 
 const SCRIPT = readFileSync(join(__dirname, "../js/nick.js"), "utf8");
 
@@ -65,16 +65,35 @@ describe("video leads go to the app", () => {
   });
 
   it("posts with the key and never throws", async () => {
-    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
     const ok = vi.fn(async () => new Response("{}"));
-    expect(await sendVideoLead({ name: "x" }, { key: "k", base: "https://app.test/", fetchImpl: ok })).toBe(true);
+    expect(await postLead({ name: "x" }, { key: "k", base: "https://app.test/", fetchImpl: ok })).toBe("taken");
     const [url, init] = ok.mock.calls[0] as unknown as [string, any];
     expect(url).toBe("https://app.test/api/site-leads");
     expect(init.headers["X-Site-Key"]).toBe("k");
-    expect(await sendVideoLead({}, { key: "", fetchImpl: ok })).toBe(false);
-    expect(await sendVideoLead({}, { key: "k", fetchImpl: async () => new Response("", { status: 503 }) })).toBe(false);
-    expect(await sendVideoLead({}, { key: "k", fetchImpl: async () => { throw new Error("down"); } })).toBe(false);
+    expect(await postLead({}, { key: "", fetchImpl: ok })).toBe("not-taken");
     expect(ok).toHaveBeenCalledTimes(1);
-    quiet.mockRestore();
+    const fails = (code?: string) => async () => { throw Object.assign(new TypeError("fetch failed"), code ? { cause: { code } } : {}); };
+    const answers = (status: number, text = "{}") => async () => new Response(text, { status });
+    const cases: [string, () => Promise<Response>][] = [
+      ["refused", answers(400)],
+      ["not-taken", answers(403)], ["not-taken", answers(404)], ["not-taken", answers(429)], ["not-taken", answers(503)],
+      ["not-taken", answers(200, '{"ok":false,"added":false,"why":"no owner"}')],
+      ["not-taken", fails("ECONNREFUSED")], ["not-taken", fails("ENOTFOUND")],
+      // It may have saved the lead before any of these.
+      ["unsure", answers(500)], ["unsure", answers(502)], ["unsure", answers(504)], ["unsure", answers(200, '{"ok":tr')],
+      ["unsure", fails()], ["unsure", fails("ECONNRESET")], ["unsure", async () => { throw new DOMException("", "TimeoutError"); }],
+    ];
+    for (const [want, fetchImpl] of cases) expect(await postLead({}, { key: "k", fetchImpl })).toBe(want);
+    said.mockRestore();
+  });
+
+  it("the log says which kind of lead it was, and nothing about the person", async () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    const opts = { key: "k", fetchImpl: async () => new Response("", { status: 400 }) };
+    await postLead({ name: "Mia Deli", phone: "3125550391", video: "nanny-ai" }, opts);
+    await postLead({ name: "Mia Deli", phone: "3125550391", video: "", channel: "website", page: "/quote" }, opts);
+    expect(said.mock.calls).toEqual([["video lead: the app answered", 400], ["website quote: the app answered", 400]]);
+    said.mockRestore();
   });
 });

@@ -2,6 +2,22 @@
   "_readme": "Fallback snapshot only. The live source is the Google Sheet 'CMF Website: Insights & News' (https://docs.google.com/spreadsheets/d/1oQ734CY_Grh1pPM08VTEqC0q6J6QCt5wOnBni60PiM0/edit), read by netlify/functions/insights.mjs. This file is shown only if the sheet can't be read. Keep it roughly in sync. Do not add posts from nicholasquaranta.com; the blog stays separate.",
   "items": [
     {
+      "type": "Guide",
+      "category": "Business Owners",
+      "title": "Your SBA Lender Asked for Life Insurance",
+      "summary": "When an SBA loan needs a life insurance policy and when it doesn't, what a collateral assignment is, what to ask the lender for and what to have ready.",
+      "url": "/sba-life-insurance",
+      "date": "2026-12-15"
+    },
+    {
+      "type": "Guide",
+      "category": "Policy Review",
+      "title": "Is the Policy You Have Still the Right One?",
+      "summary": "What to check if you think you are overpaying, bought the wrong type or are in better health now, what to settle before you switch, and when to keep what you have.",
+      "url": "/policy-review",
+      "date": "2026-12-15"
+    },
+    {
       "type": "News",
       "category": "Company",
       "title": "Introducing Art Appraisals",
