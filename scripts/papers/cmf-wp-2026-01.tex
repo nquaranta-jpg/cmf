@@ -1,0 +1,331 @@
+% CMF Working Paper No. 2026-01. Build: latexmk -pdf cmf-wp-2026-01.tex
+% The PDF is copied to /research/papers/cmf-wp-2026-01.pdf
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{enumitem}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\setlist{itemsep=2pt,topsep=4pt}
+\setstretch{1.25}
+
+\newcommand{\papertitle}{Why Owner-Operators Say No:\\ Evidence from 1,116 Calls to New Trucking Authorities}
+
+\begin{document}
+
+% ---------------- Title page ----------------
+\thispagestyle{empty}
+\begin{center}
+{\small\textsc{CMF Working Paper Series}}\\[6em]
+{\LARGE\bfseries \papertitle}\\[3em]
+{\large Nicholas Quaranta}\\[3em]
+Working Paper No.\ 2026-01\\
+\url{https://crownmerchantfinancial.com/research/why-owner-operators-say-no}\\[3em]
+Crown Merchant Financial\\
+Chicago, Illinois\\
+December 2026
+\end{center}
+\vfill
+\noindent\begin{minipage}{\textwidth}\small\setstretch{1.1}
+The author is the founder and managing member of Crown Merchant Financial LLC (CMF), a licensed insurance agency (entity NPN 22155967) that sells life insurance to the population studied here. The data are CMF's own call records. No client or prospect is named in this paper, and no recordings were used. This paper is research, not an offer of insurance or advice about any person's coverage. CMF working papers are circulated for discussion and comment and have not been peer reviewed.
+
+\medskip
+\copyright\ 2026 Nicholas Quaranta. All rights reserved. Short excerpts may be quoted with full credit to the source.
+\end{minipage}
+
+\newpage
+% ---------------- Abstract page ----------------
+\thispagestyle{empty}
+\begin{center}
+{\large\bfseries \papertitle}\\[1.5em]
+Nicholas Quaranta\\
+CMF Working Paper No.\ 2026-01\\
+December 2026\\[1.5em]
+\textsc{Abstract}
+\end{center}
+\begin{quote}
+\setstretch{1.15}
+Owner-operators with new trucking authorities typically carry a truck note and often support a household, yet little is known about how they respond when offered life insurance. We study 1,116 connected outbound calls placed by one licensed agency to owners of newly registered motor carriers between October 25 and December 12, 2026, out of 7,158 calls placed. Using AI-generated call summaries, we classify each call by the owner's stated response. Just over half of connected calls (53\%) end before the owner says anything about insurance. Among the 461 owners who respond, 41.2\% decline without giving a reason, 24.5\% say they already have coverage, and 22.8\% agree to a follow-up. Existing coverage is mentioned on 27.8\% of responding calls. Declines are fast: the median declined call lasts 26 seconds, against 64 seconds for calls ending in a follow-up. Two callers differ significantly in how often they hear the coverage objection and how often they secure a follow-up, which suggests the opening of the call matters. We discuss implications for agents and outline experiments to test them.
+\end{quote}
+
+\vspace{1em}
+\noindent\textbf{JEL Codes:} D12, G22, M31\\
+\textbf{Keywords:} life insurance, owner-operators, trucking, distribution, outbound calling, objections
+
+\vspace{2em}
+\noindent Nicholas Quaranta\\
+Crown Merchant Financial\\
+Chicago, IL\\
+\href{mailto:nquaranta@crownmerchantfinancial.com}{nquaranta@crownmerchantfinancial.com}
+
+\newpage
+\setcounter{page}{1}
+
+% ---------------- 1 Introduction ----------------
+\section{Introduction}
+
+A new motor carrier is often a small business with a large fixed obligation. Many in our lead lists are one-truck operations in which the owner drives the truck and is paying off the loan on it. If the owner dies, the note remains and the income that pays it stops. Life insurance is the standard answer to that exposure, and the coverage gap in the general population is large: in the 2026 Insurance Barometer Study, 52\% of American adults reported owning at least one life insurance policy, and 38\% said they need coverage or more of it \citep{limra2026}.
+
+Owner-operators are an obvious market for that coverage and a difficult one to reach. They work long hours away from home, take calls from the road, and, in our experience, receive many sales calls once their registration becomes public. Little is known about how they respond when an agent calls. This paper provides direct evidence on that question from the records of a single licensed agency.
+
+We study every connected call that Crown Merchant Financial (CMF) placed to owners of newly registered carriers over a seven-week period in late 2026. New carriers enter the Federal Motor Carrier Safety Administration's New Entrant Safety Assurance Program, under which they are monitored for 18 months after registration \citep{fmcsa385307}; the leads in our sample were drawn from carriers in this period. We classify each connected call by what the owner said and report the distribution of responses, the time it takes owners to decide, and differences between callers.
+
+Three results stand out. First, most of the outcome is decided early: just over half of connected calls end before the owner engages, and owners who decline do so in a median of 26 seconds. Second, among owners who respond, existing coverage is the only objection common enough to plan for; it is the stated reason on a quarter of responding calls and is mentioned on 28\%. Third, interest is real: nearly one responding owner in four agrees to a follow-up, and another 5\% defer rather than decline.
+
+The rest of the paper is organized as follows. Section~\ref{sec:data} describes the setting and data. Section~\ref{sec:method} explains how calls were classified. Section~\ref{sec:results} presents results. Section~\ref{sec:discussion} discusses implications, Section~\ref{sec:limits} sets out limitations, and Section~\ref{sec:conclusion} concludes.
+
+% ---------------- 2 Data ----------------
+\section{Setting and Data}\label{sec:data}
+
+CMF agents place calls through the CMF Agent App, a calling system that records each dial, whether it connected, the caller's recorded result, the length of the call, and, for connected calls, a summary of the conversation written by a language model from the call transcript. Leads are owners of motor carriers that recently received operating authority. Calls were placed by three callers.
+
+Between October 25 and December 12, 2026, callers placed 7,158 calls and connected on 1,117, a connection rate of 15.6\% (95\% confidence interval 14.8\% to 16.5\%). One connected call was missing from the export, leaving 1,116 connected calls for analysis. A per-call file containing 1,000 of these calls, with caller, state and call length, is used for the analyses in Sections~\ref{sec:speed} and~\ref{sec:callers}; the calls in that file reached owners in 41 states. Table~\ref{tab:sample} summarizes the sample.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Sample}\label{tab:sample}
+\begin{tabular}{lr}
+\toprule
+Period & Oct 25 -- Dec 12, 2026 \\
+Calls placed & 7,158 \\
+Connected calls & 1,117 \\
+Connected calls classified & 1,116 \\
+\quad of which, owner responded & 461 \\
+Calls in per-call file & 1,000 \\
+States reached (per-call file) & 41 \\
+Callers & 3 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Source: CMF Agent App. ``Owner responded'' means the owner gave a response to the offer of life insurance; see Section~\ref{sec:method}.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The study uses call summaries only. It uses no recordings, and no owner, company or telephone number appears in this paper or its tables.
+
+% ---------------- 3 Method ----------------
+\section{Classification}\label{sec:method}
+
+Each connected call was assigned to exactly one category based on what the owner said. Categories fall into two groups. Calls in which the owner never responded to the offer (no conversation in the summary; cut off during the caller's introduction; voicemail or an automated call screener; bad connection) and calls in which the owner responded (declined without a reason; already covered; agreed to a follow-up; not now; asked not to be called; wrong person; language barrier). Calls the summary could not settle were coded as unclear rather than forced into a category. Definitions are given in Appendix~\ref{app:defs}.
+
+Classification proceeded in two steps. Keyword rules were applied to each summary, with boilerplate negations (for example, ``no meeting was set'') removed before matching. Random samples from every category were then read by hand and the rules revised until the samples were classified correctly. Where a caller recorded a result such as a booked callback, it was used as a second signal. A small number of calls not in the per-call file were classified by hand. Separately from the category, each responding call was flagged if the owner mentioned existing coverage at any point.
+
+Shares among responding calls are reported with 95\% Wilson score intervals \citep{wilson1927}. Differences between callers are tested with two-sample tests of proportions.
+
+% ---------------- 4 Results ----------------
+\section{Results}\label{sec:results}
+
+\subsection{Where connected calls end}
+
+Table~\ref{tab:all} shows the distribution of all connected calls. In 588 calls (52.7\%) the owner never responded to the offer, most often because the summary records no conversation (34.4\%) or because the call ended during the caller's introduction (15.7\%). A further 67 calls (6.0\%) were unclear. The owner responded in 461 calls (41.3\%).
+
+These shares overstate how many owners hung up at once. Some transcripts stop after a few seconds even when the call continued, so a portion of the calls recorded as cut off contained conversations that were not captured.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Outcome of connected calls}\label{tab:all}
+\begin{tabular}{lrr}
+\toprule
+ & Calls & Share (\%) \\
+\midrule
+\multicolumn{3}{l}{\textit{Owner did not respond to the offer}} \\
+\quad No conversation in summary & 384 & 34.4 \\
+\quad Cut off during introduction & 175 & 15.7 \\
+\quad Voicemail or call screener & 21 & 1.9 \\
+\quad Bad connection & 8 & 0.7 \\
+Unclear & 67 & 6.0 \\
+Owner responded & 461 & 41.3 \\
+\midrule
+Total & 1,116 & 100.0 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} All connected calls placed October 25 to December 12, 2026, excluding one call missing from the export.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{What owners said}
+
+Table~\ref{tab:resp} and Figure~\ref{fig:resp} report the responses of the 461 owners who engaged. The most common response is a decline without a stated reason (41.2\%). Most of these came immediately after the caller's first sentence and consisted of a short refusal. The second most common response is that the owner already has coverage (24.5\%). Owners described policies bought before starting their own company, coverage through a job, or simply said they were set. Counting owners who mentioned coverage while giving another response, existing coverage arises on 27.8\% of responding calls.
+
+Nearly a quarter of responding owners (22.8\%) agreed to a follow-up: a scheduled call, a callback at a set time, or a request for information by email or text. Another 5.2\% deferred, typically citing peak season, being on the road, or the coming holiday. Requests not to be called again (3.3\%), wrong-person calls (2.2\%) and language barriers (0.9\%) were rare.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Responses of owners who engaged}\label{tab:resp}
+\begin{tabular}{lrrc}
+\toprule
+ & Calls & Share (\%) & 95\% CI \\
+\midrule
+Declined, no reason given & 190 & 41.2 & [36.8, 45.8] \\
+Already covered & 113 & 24.5 & [20.8, 28.6] \\
+Agreed to a follow-up & 105 & 22.8 & [19.2, 26.8] \\
+Not now & 24 & 5.2 & [3.5, 7.6] \\
+Asked not to be called & 15 & 3.3 & [2.0, 5.3] \\
+Wrong person & 10 & 2.2 & [1.2, 3.9] \\
+Language barrier (Spanish only) & 4 & 0.9 & [0.3, 2.2] \\
+\midrule
+Total & 461 & 100.0 & \\
+\addlinespace
+\textit{Memo:} existing coverage mentioned & 128 & 27.8 & [23.9, 32.0] \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Shares of the 461 connected calls in which the owner responded to the offer. Intervals are 95\% Wilson score intervals. The memo row counts calls in any category in which the owner mentioned existing coverage.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.82\textwidth, height=6.2cm,
+  xmin=0, xmax=50, xlabel={Share of responding calls (\%)},
+  symbolic y coords={Spanish only,Wrong person,Asked not to be called,Not now,Agreed to a follow-up,Already covered,Declined no reason},
+  ytick=data, y tick label style={font=\small}, x tick label style={font=\small},
+  bar width=9pt, enlarge y limits=0.1, axis x line*=bottom, axis y line*=left,
+  nodes near coords, nodes near coords style={font=\footnotesize}, every node near coord/.append style={xshift=2pt},
+  xmajorgrids, grid style={gray!25}
+]
+\addplot[fill=black!70, draw=none] coordinates {
+ (0.9,Spanish only) (2.2,Wrong person) (3.3,Asked not to be called) (5.2,Not now)
+ (22.8,Agreed to a follow-up) (24.5,Already covered) (41.2,Declined no reason)};
+\end{axis}
+\end{tikzpicture}
+\caption{Responses of owners who engaged ($n=461$).}\label{fig:resp}
+\end{figure}
+
+\subsection{Time to decision}\label{sec:speed}
+
+Owners decide quickly. Table~\ref{tab:time} reports call length by response in the per-call file. The median declined call lasts 26 seconds, and three quarters last 34 seconds or less. Calls in which the owner cites existing coverage or defers last somewhat longer, and calls that end in a follow-up last a median of 64 seconds. Since a caller's introduction alone takes several seconds, most declines occur before the caller has said much more than who they are and why they are calling.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Call length by response (seconds)}\label{tab:time}
+\begin{tabular}{lrrr}
+\toprule
+ & Calls & Median & Interquartile range \\
+\midrule
+Declined, no reason given & 172 & 26 & 21 -- 34 \\
+Already covered & 103 & 37 & 30 -- 46 \\
+Not now & 22 & 36 & 25 -- 53 \\
+Agreed to a follow-up & 93 & 64 & 40 -- 92 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Per-call file of 1,000 connected calls. Call length is measured from connection to hang-up.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Differences between callers}\label{sec:callers}
+
+Two callers placed nearly all calls in the per-call file; a third placed 12 and is excluded here. Table~\ref{tab:callers} compares them. Caller A heard the coverage objection on 29.0\% of responding calls against 19.5\% for Caller B ($z=2.19$, $p=0.03$), and secured a follow-up on 18.5\% against 27.0\% ($z=-2.06$, $p=0.04$). A reading of the summaries shows that Caller A's opening often asked whether the owner already had life insurance.
+
+These differences are consistent with the hypothesis that asking about current coverage early invites the coverage objection, but they do not establish it. The callers worked different days and lists, the classification is approximate, and the tests are not adjusted for multiple comparisons.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Responses by caller}\label{tab:callers}
+\begin{tabular}{lrrr}
+\toprule
+ & Caller A & Caller B & Difference ($p$) \\
+\midrule
+Connected calls & 521 & 467 & \\
+Owner responded & 238 & 174 & \\
+Already covered (\% of responding) & 29.0 & 19.5 & 9.5 (0.03) \\
+Agreed to a follow-up (\% of responding) & 18.5 & 27.0 & $-8.5$ (0.04) \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Per-call file. $p$-values from two-sided two-sample tests of proportions, unadjusted.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+% ---------------- 5 Discussion ----------------
+\section{Discussion}\label{sec:discussion}
+
+The results point to a small number of practical conclusions for agents who call owner-operators, each of which can be tested directly.
+
+\begin{enumerate}[leftmargin=*]
+\item \textit{The reason for the call must come first.} With declines arriving in a median of 26 seconds, an opening that spends its first sentences on the agency's name and description is likely to be cut off. An opening tied to the owner's own situation, such as a new authority and a truck note, should come first.
+\item \textit{Existing coverage is the objection to prepare for.} It is the only substantive objection with meaningful frequency. A useful response asks where the coverage comes from and how much it is; coverage through an employer, or a policy bought before the truck note, may not cover the note.
+\item \textit{Asking about coverage in the opening may be counterproductive.} The caller comparison suggests that the question invites the objection before the owner knows why the agent called.
+\item \textit{Deferrals are scheduling problems, not refusals.} Owners who cite peak season or time on the road can be scheduled for a later date.
+\item \textit{Do-not-call requests should end contact immediately.} They are rare (3.3\% of responses) but must be honored without exception.
+\end{enumerate}
+
+The natural next step is a randomized test of opening lines, assigning each call at random to an opening that leads with the owner's situation or one that asks about current coverage, and measuring the share of calls that reach a response and a follow-up.
+
+% ---------------- 6 Limitations ----------------
+\section{Limitations}\label{sec:limits}
+
+The evidence comes from one agency, one kind of lead list and seven weeks that include peak freight season and Thanksgiving, and may not generalize to other periods or populations. Classification relies on machine-written summaries rather than full transcripts and on keyword rules checked by sampling rather than call by call, so the shares should be read as close estimates. Some transcripts end early even when the call continued, which inflates the share of calls coded as cut off. Callers' own results were not recorded for a large share of calls. Finally, the period produced too few applications and sales to link conversations to purchases; we intend to return to that question when enough outcomes accumulate.
+
+% ---------------- 7 Conclusion ----------------
+\section{Conclusion}\label{sec:conclusion}
+
+Owner-operators with new authorities are reachable but quick to decide. About half of connected calls end before the owner engages, declines take less than half a minute, and the one recurring objection is existing coverage. At the same time, nearly a quarter of owners who engage agree to talk again. For agents serving this market, the opening seconds of the call and the answer to ``I'm already covered'' matter more than anything said later.
+
+% ---------------- References ----------------
+\begingroup
+\setstretch{1.1}
+\begin{thebibliography}{3}
+\bibitem[{Federal Motor Carrier Safety Administration}(2026)]{fmcsa385307}
+Federal Motor Carrier Safety Administration (2026). New entrant safety monitoring procedures. 49 CFR \S\,385.307. Electronic Code of Federal Regulations. \url{https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-385/subpart-D/section-385.307}.
+
+\bibitem[{LIMRA and Life Happens}(2026)]{limra2026}
+LIMRA and Life Happens (2026). \textit{2026 Insurance Barometer Study}. Windsor, CT: LIMRA.
+
+\bibitem[{Wilson}(1927)]{wilson1927}
+Wilson, E.~B. (1927). Probable inference, the law of succession, and statistical inference. \textit{Journal of the American Statistical Association}, 22(158), 209--212.
+\end{thebibliography}
+\endgroup
+
+% ---------------- Appendix ----------------
+\clearpage
+\appendix
+\section{Category Definitions}\label{app:defs}
+
+\begin{table}[h!]
+\centering\small
+\caption{Definitions used to classify connected calls}
+\begin{tabular}{p{0.32\textwidth}p{0.6\textwidth}}
+\toprule
+Category & Definition \\
+\midrule
+No conversation in summary & The summary records no exchange with the owner. \\
+Cut off during introduction & The call or transcript ends while the caller is introducing the call. \\
+Voicemail or call screener & A recorded greeting or automated screener answered and no owner joined. \\
+Bad connection & The parties could not hear one another. \\
+Declined, no reason given & The owner refused without stating a reason. \\
+Already covered & The owner's stated reason was existing life insurance. \\
+Agreed to a follow-up & The owner booked a call, accepted a callback at a set time, or asked for information. \\
+Not now & The owner asked to be contacted at a later time. \\
+Asked not to be called & The owner asked to be removed from calling. \\
+Wrong person & The person reached was not the owner and the owner was unavailable. \\
+Language barrier & The owner spoke only a language the caller did not. \\
+Unclear & The summary did not settle which category applied. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

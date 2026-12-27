@@ -182,6 +182,9 @@ nav.scrolled {
   align-items: center;
   justify-content: flex-start;
   gap: 0;
+  /* Short phones: the menu is taller than the screen, so let it scroll */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mobile-menu.active {

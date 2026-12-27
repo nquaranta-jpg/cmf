@@ -88,6 +88,7 @@
           }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok !== false, j: j }; }); })
             .then(function (res) {
               if (res.ok) { form.reset(); msg.className = 'msg ok'; msg.textContent = 'You are signed up. We will text you a confirmation shortly.'; }
+              else if (res.j.reason === 'limit') { msg.className = 'msg err'; msg.textContent = 'We already have a few requests from your connection this hour. Please call us at (312) 203-8106 and we will help you right away.'; }
               else { msg.className = 'msg err'; msg.textContent = 'Please check your name, mobile number, and email, then try again.'; }
             })
             .catch(function () { msg.className = 'msg err'; msg.textContent = 'Something went wrong. Please try again or call (312) 203-8106.'; })

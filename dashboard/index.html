@@ -175,7 +175,7 @@
       try {
         const data = await api("agents");
         if (data.error) {
-          document.getElementById("pinError").textContent = "Wrong PIN";
+          document.getElementById("pinError").textContent = data.error === "Invalid PIN" ? "Wrong PIN" : data.error;
           return;
         }
         sessionStorage.setItem("cmf_pin", PIN);
