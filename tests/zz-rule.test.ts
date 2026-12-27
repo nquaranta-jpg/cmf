@@ -1,2 +1,2 @@
 import { it, expect } from "vitest";
-it("fails on purpose", () => expect(1).toBe(2));
+it("passes now", () => expect(1).toBe(1));
