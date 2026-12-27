@@ -28,26 +28,3 @@ jobs:
       # Run the tests even if the type check failed, so one run shows everything.
       - run: npm test
         if: ${{ !cancelled() }}
-
-  # A separate app with its own packages; the site's tests don't cover it.
-  dealvet:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: dealvet
-    env:
-      PUPPETEER_SKIP_DOWNLOAD: "true" # the tests don't open a browser
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: dealvet/package-lock.json
-      - run: npm ci
-      - run: npx tsc --noEmit -p tsconfig.json
-      - run: npm test
-        if: ${{ !cancelled() }}

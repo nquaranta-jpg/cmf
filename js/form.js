@@ -23,7 +23,8 @@ var TURNSTILE_ENABLED = TURNSTILE_SITE_KEY && TURNSTILE_SITE_KEY !== "YOUR_TURNS
     if (value) sessionStorage.setItem(key, value);
     var stored = value || sessionStorage.getItem(key) || "";
     document.querySelectorAll('input[name="' + key + '"]').forEach(function (el) {
-      el.value = stored;
+      // A page can name itself as the source for visitors who came with no tags (data-default).
+      el.value = stored || el.getAttribute("data-default") || "";
     });
   });
 })();
@@ -164,6 +165,8 @@ function submitLead(form, btn, originalText, data, startedAt) {
   // Dynamic content name based on product selection
   var contentName = (productLabels[data.get("productInterest")] || "Insurance") + " Quote";
 
+  var visit = window.cmfArrival ? window.cmfArrival() : {}; // js/masthead.js
+
   // Submit to serverless function FIRST, then fire pixels on success
   fetch("/.netlify/functions/lead", {
     method: "POST",
@@ -176,6 +179,9 @@ function submitLead(form, btn, originalText, data, startedAt) {
       coverageAmount: data.get("coverageAmount"),
       productInterest: data.get("productInterest"),
       timeline: data.get("timeline"),
+      smsConsent: data.get("smsConsent") === "yes",
+      page: visit.page,
+      arrival: visit.arrival,
       utm_source: data.get("utm_source"),
       utm_medium: data.get("utm_medium"),
       utm_campaign: data.get("utm_campaign"),
