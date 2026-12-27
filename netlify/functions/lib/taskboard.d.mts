@@ -145,7 +145,7 @@ export function fmtUsd(cents: number): string;
 export function bondCents(w: Worker | null | undefined, now?: number): number;
 
 export function publicTask(t: Task): Record<string, any>;
-export function publicWorker(w: Worker): Record<string, any>;
+export function publicWorker(w: Worker, now?: number): Record<string, any>;
 
 export function getTask(store: TaskStore, id: string, now?: number): Promise<Task | null>;
 export function listTasks(store: TaskStore, filter?: { status?: string; type?: string }, now?: number): Promise<Task[]>;

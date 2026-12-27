@@ -2,7 +2,7 @@
   publish = "."
   # Static site, no bundling. check-rates fails the deploy only if
   # RATES_VERIFIED=true while src/mcp/config/rates.json is incomplete.
-  command = "node scripts/check-rates.mjs && node scripts/build-search-index.mjs"
+  command = "node scripts/check-rates.mjs && node scripts/build-static-insights.mjs && node scripts/build-search-index.mjs"
 
 # MCP connector function (netlify/functions/mcp.ts) is TypeScript + ESM and
 # imports the MCP SDK, so it needs esbuild. Scoped to this one function so the
@@ -158,6 +158,18 @@
   status = 404
   force = true
 
+# The link in Nick's videos. /nick is for saying out loud and for bios; /nick/<video> is the same page, and
+# js/nick.js reads the video from the address so a quote request says which one sent it.
+[[redirects]]
+  from = "/nick"
+  to = "/nick/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/nick/*"
+  to = "/nick/index.html"
+  status = 200
+
 # Nick's contact card. /card/ is the permanent link he sends to clients.
 [[redirects]]
   from = "/card"
@@ -256,8 +268,23 @@
   status = 200
 
 [[redirects]]
+  from = "/insights/how-we-run-on-ai"
+  to = "/insights/how-we-run-on-ai.html"
+  status = 200
+
+[[redirects]]
   from = "/insights/insurance-is-the-last-moat"
   to = "/insights/insurance-is-the-last-moat.html"
+  status = 200
+
+[[redirects]]
+  from = "/insights/socialism-maxxing"
+  to = "/insights/socialism-maxxing.html"
+  status = 200
+
+[[redirects]]
+  from = "/insights/tentacles"
+  to = "/insights/tentacles.html"
   status = 200
 
 [[redirects]]
@@ -278,6 +305,28 @@
 [[redirects]]
   from = "/insights/bermuda-triangles"
   to = "/insights/bermuda-triangles.html"
+  status = 200
+
+# CMF Research (working papers). PDFs live under /research/papers/ and are served as files.
+[[redirects]]
+  from = "/research"
+  to = "/research/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/research/farm-manure-energy-study"
+  to = "/research/farm-manure-energy-study.html"
+  status = 200
+
+[[redirects]]
+  from = "/research/why-owner-operators-say-no"
+  to = "/research/why-owner-operators-say-no.html"
+  status = 200
+
+# CMF Media: Conrad's interviews with Chicago business owners. The list lives in js/media-interviews.js.
+[[redirects]]
+  from = "/media"
+  to = "/media/index.html"
   status = 200
 
 [[redirects]]

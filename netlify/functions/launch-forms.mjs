@@ -28,28 +28,30 @@ const PAYLOAD_FIELDS = [
   "productionLevel", "whyMatch", "message",
 ];
 
-function reject(reason, extra) {
-  return {
-    statusCode: 400,
-    headers: { "Access-Control-Allow-Origin": "*" },
-    body: JSON.stringify(extra || { ok: false, reason }),
-  };
+function reply(status, body) {
+  return new Response(JSON.stringify(body), { status, headers: { "Access-Control-Allow-Origin": "*" } });
 }
 
-export async function handler(event) {
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method not allowed" };
+function reject(reason, extra) {
+  return reply(400, extra || { ok: false, reason });
+}
+
+// Keep the `export default async (req) => Response` format: Netlify gives it the
+// Blobs storage that the hourly limit (lib/launch-spam.mjs) needs. `export function handler(event)` gets none.
+export default async (req) => {
+  if (req.method !== "POST") {
+    return new Response("Method not allowed", { status: 405 });
   }
 
   let data;
   try {
-    data = JSON.parse(event.body);
+    data = await req.json();
   } catch {
     return reject("invalid json");
   }
 
-  const ip = clientIp(event);
-  const ua = event.headers["user-agent"] || "unknown";
+  const ip = clientIp(req.headers);
+  const ua = req.headers.get("user-agent") || "unknown";
   const form = FORM_TYPES[data.formType];
   if (!form) return reject("unknown form");
 
@@ -150,9 +152,5 @@ export async function handler(event) {
     }
   }
 
-  return {
-    statusCode: 200,
-    headers: { "Access-Control-Allow-Origin": "*" },
-    body: JSON.stringify({ ok: true }),
-  };
-}
+  return reply(200, { ok: true });
+};

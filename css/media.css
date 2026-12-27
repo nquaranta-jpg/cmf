@@ -1,0 +1,229 @@
+/* ============================================
+   CMF Media (/media)
+   Uses the shared page system in society.css.
+   Only what that file doesn't have lives here.
+   ============================================ */
+
+.med-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+/* ---------- Interviews (rendered by media.js) ---------- */
+.med-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3rem 2rem;
+}
+
+/* The newest interview runs full width, with its story beside it */
+.med-card.featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.med-video {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: linear-gradient(150deg, var(--navy) 0%, #12357f 100%);
+  color: var(--white);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.med-video img,
+.med-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+/* Phone-style video: keep the same frame on the page, show the whole picture once it plays */
+.med-video.tall.playing {
+  aspect-ratio: 9 / 16;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.med-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--blue);
+  box-shadow: 0 8px 24px rgba(4, 12, 32, 0.35);
+  transition: transform 0.2s;
+}
+
+.med-play svg {
+  position: absolute;
+  inset: 0;
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  transform: translateX(2px);
+}
+
+.med-video:hover .med-play {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.med-video:focus-visible {
+  outline: 3px solid var(--blue-light);
+  outline-offset: 3px;
+}
+
+.med-place {
+  display: block;
+  margin: 1.1rem 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.med-card.featured .med-place {
+  margin-top: 0;
+}
+
+.med-card h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.med-card.featured h3 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+}
+
+.med-owner {
+  font-weight: 600;
+  color: var(--text);
+  margin: 0.25rem 0 0.7rem;
+}
+
+.med-story {
+  color: var(--slate);
+}
+
+/* ---------- Before the first interview is up ---------- */
+.med-empty {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.med-empty .med-video {
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.med-empty .med-video span {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.med-empty h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--navy);
+  margin-bottom: 0.8rem;
+}
+
+.med-empty p {
+  color: var(--slate);
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- Host ---------- */
+.med-host {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.med-host img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.med-host p {
+  max-width: 60ch;
+  font-size: 1.08rem;
+  margin-bottom: 1rem;
+}
+
+/* ---------- Request form ---------- */
+.med-optional {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--slate);
+}
+
+.med-thanks:focus {
+  outline: none;
+}
+
+@media (max-width: 960px) {
+  .med-card.featured,
+  .med-empty {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .med-host {
+    grid-template-columns: 200px 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .med-steps,
+  .med-list {
+    grid-template-columns: 1fr;
+  }
+  .med-list {
+    gap: 2.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .med-host {
+    grid-template-columns: 1fr;
+  }
+  .med-host img {
+    max-width: 220px;
+  }
+}

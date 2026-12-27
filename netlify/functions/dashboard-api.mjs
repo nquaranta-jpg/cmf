@@ -14,34 +14,35 @@ function corsHeaders() {
   };
 }
 
+function reply(status, body) {
+  return new Response(body, { status, headers: corsHeaders() });
+}
 
-export async function handler(event) {
-  if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 200, headers: corsHeaders(), body: "" };
+// Keep the `export default async (req) => Response` format: Netlify gives it the
+// Blobs storage that the wrong-PIN lockout (lib/pin.mjs) needs. `export function handler(event)` gets none.
+export default async (req) => {
+  if (req.method === "OPTIONS") {
+    return reply(200, null);
   }
 
   // Distinguish "not configured" from "wrong PIN" so an unset env var is
   // diagnosable instead of looking like a login failure.
   if (!DASHBOARD_PIN) {
-    return {
-      statusCode: 503,
-      headers: corsHeaders(),
-      body: JSON.stringify({ error: "Dashboard not configured: set the DASHBOARD_PIN environment variable in Netlify." }),
-    };
+    return reply(503, JSON.stringify({ error: "Dashboard not configured: set the DASHBOARD_PIN environment variable in Netlify." }));
   }
 
-  const pinCheck = await checkPin(event.headers["x-dashboard-pin"], event.headers);
+  const pinCheck = await checkPin(req.headers.get("x-dashboard-pin"), req.headers);
   if (!pinCheck.ok) {
-    return { statusCode: pinCheck.status, headers: corsHeaders(), body: JSON.stringify({ error: pinCheck.error }) };
+    return reply(pinCheck.status, JSON.stringify({ error: pinCheck.error }));
   }
 
-  const params = event.queryStringParameters || {};
+  const params = Object.fromEntries(new URL(req.url).searchParams);
   const action = params.action;
   const supabase = getSupabase();
 
   try {
     // ── GET actions ──
-    if (event.httpMethod === "GET") {
+    if (req.method === "GET") {
 
       // List leads
       if (action === "leads") {
@@ -58,7 +59,7 @@ export async function handler(event) {
 
         const { data, error } = await query;
         if (error) throw error;
-        return { statusCode: 200, headers: corsHeaders(), body: JSON.stringify(data) };
+        return reply(200, JSON.stringify(data));
       }
 
       // List agents
@@ -70,7 +71,7 @@ export async function handler(event) {
           .order("name");
 
         if (error) throw error;
-        return { statusCode: 200, headers: corsHeaders(), body: JSON.stringify(data) };
+        return reply(200, JSON.stringify(data));
       }
 
       // Stats
@@ -118,32 +119,28 @@ export async function handler(event) {
         const escalated = leads.filter(l => l.status === "escalated").length;
         const claimed = leads.filter(l => l.status === "claimed").length;
 
-        return {
-          statusCode: 200,
-          headers: corsHeaders(),
-          body: JSON.stringify({
-            period,
-            total_leads: totalLeads,
-            claimed,
-            unclaimed,
-            escalated,
-            agents: agentStats.sort((a, b) => b.total_claims - a.total_claims),
-          }),
-        };
+        return reply(200, JSON.stringify({
+          period,
+          total_leads: totalLeads,
+          claimed,
+          unclaimed,
+          escalated,
+          agents: agentStats.sort((a, b) => b.total_claims - a.total_claims),
+        }));
       }
 
-      return { statusCode: 400, headers: corsHeaders(), body: JSON.stringify({ error: "Unknown action" }) };
+      return reply(400, JSON.stringify({ error: "Unknown action" }));
     }
 
     // ── POST actions ──
-    if (event.httpMethod === "POST") {
-      const body = JSON.parse(event.body || "{}");
+    if (req.method === "POST") {
+      const body = JSON.parse((await req.text()) || "{}");
 
       // Claim from dashboard
       if (action === "claim") {
         const { lead_id, agent_id } = body;
         if (!lead_id || !agent_id) {
-          return { statusCode: 400, headers: corsHeaders(), body: JSON.stringify({ error: "lead_id and agent_id required" }) };
+          return reply(400, JSON.stringify({ error: "lead_id and agent_id required" }));
         }
 
         const now = new Date().toISOString();
@@ -161,7 +158,7 @@ export async function handler(event) {
           .single();
 
         if (error || !claimed) {
-          return { statusCode: 409, headers: corsHeaders(), body: JSON.stringify({ error: "Lead already claimed" }) };
+          return reply(409, JSON.stringify({ error: "Lead already claimed" }));
         }
 
         // Calculate response time
@@ -189,15 +186,15 @@ export async function handler(event) {
           });
         }
 
-        return { statusCode: 200, headers: corsHeaders(), body: JSON.stringify({ ok: true, lead: claimed }) };
+        return reply(200, JSON.stringify({ ok: true, lead: claimed }));
       }
 
-      return { statusCode: 400, headers: corsHeaders(), body: JSON.stringify({ error: "Unknown action" }) };
+      return reply(400, JSON.stringify({ error: "Unknown action" }));
     }
 
-    return { statusCode: 405, headers: corsHeaders(), body: "Method not allowed" };
+    return reply(405, "Method not allowed");
   } catch (err) {
     console.error("Dashboard API error:", err);
-    return { statusCode: 500, headers: corsHeaders(), body: JSON.stringify({ error: err.message }) };
+    return reply(500, JSON.stringify({ error: err.message }));
   }
-}
+};

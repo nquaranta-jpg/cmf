@@ -1,5 +1,7 @@
 import { getStore } from "@netlify/blobs";
+import { limitKey } from "./lib/limitkey.mjs";
 import { getSupabase } from "./lib/supabase.mjs";
+import { isVideoLead, sendVideoLead, videoLeadPayload } from "./lib/videolead.mjs";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_GROUP_CHAT_ID = process.env.TELEGRAM_GROUP_CHAT_ID;
@@ -37,7 +39,9 @@ function cleanPhone(v) {
 }
 const URL_IN_NAME_RE = /https?:\/\/|www\.|\.(com|net|org|biz|info|ru|cn|io|xyz)\b/i;
 
-// Per-IP rate limit
+// Per-IP rate limit. Netlify only gives Blobs storage to functions written as
+// `export default async (req) => Response`. With `export function handler(event)`
+// the storage call throws and the limit silently lets everyone through.
 const RATE_LIMIT_MAX = 3;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
@@ -78,12 +82,12 @@ const DISPOSABLE_DOMAINS = new Set([
   "example.com", "example.org", "example.net", "test.com", "test.org",
 ]);
 
+function reply(status, body) {
+  return new Response(JSON.stringify(body), { status, headers: { "Access-Control-Allow-Origin": "*" } });
+}
+
 function reject(reason, body) {
-  return {
-    statusCode: 400,
-    headers: { "Access-Control-Allow-Origin": "*" },
-    body: JSON.stringify(body || { ok: false, reason }),
-  };
+  return reply(400, body || { ok: false, reason });
 }
 
 // Check if the lead claims to come from a paid Google Ads click but
@@ -111,7 +115,7 @@ async function checkRateLimit(ip) {
   if (!ip || ip === "unknown") return { allowed: true, count: 0 };
   try {
     const store = getStore({ name: "lead-rate-limits", consistency: "strong" });
-    const key = `ip:${ip.replace(/[^a-zA-Z0-9.:]/g, "_")}`;
+    const key = `ip:${limitKey(ip)}`;
     const entry = await store.get(key, { type: "json" });
     const now = Date.now();
 
@@ -130,25 +134,27 @@ async function checkRateLimit(ip) {
   }
 }
 
-export async function handler(event) {
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method not allowed" };
+export default async (req) => {
+  if (req.method !== "POST") {
+    return new Response("Method not allowed", { status: 405 });
   }
 
   let data;
   try {
-    data = JSON.parse(event.body);
+    data = await req.json();
   } catch {
-    return { statusCode: 400, body: "Invalid JSON" };
+    return new Response("Invalid JSON", { status: 400 });
   }
 
-  const ip = (event.headers["x-forwarded-for"] || "").split(",")[0].trim()
-    || event.headers["client-ip"]
+  // Netlify's own header first: a caller can make up x-forwarded-for to dodge the limit.
+  const ip = req.headers.get("x-nf-client-connection-ip")
+    || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim()
+    || req.headers.get("client-ip")
     || "unknown";
-  const ua = event.headers["user-agent"] || "unknown";
+  const ua = req.headers.get("user-agent") || "unknown";
 
   if (!data || typeof data !== "object" || Array.isArray(data)) {
-    return { statusCode: 400, body: "Invalid JSON" };
+    return new Response("Invalid JSON", { status: 400 });
   }
   data.name = cleanText(data.name, 120);
   data.phone = cleanPhone(data.phone);
@@ -222,7 +228,7 @@ export async function handler(event) {
   const rateLimit = await checkRateLimit(ip);
   if (!rateLimit.allowed) {
     console.log("BOT BLOCKED (rate limit):", JSON.stringify({ ip, ua, count: rateLimit.count, name, email, phone }));
-    return reject("invalid");
+    return reply(429, { ok: false, reason: "limit" }); // the forms show "please call us" for this
   }
 
   // ── Bot protection: Cloudflare Turnstile ──
@@ -313,6 +319,11 @@ export async function handler(event) {
     console.error("Supabase error:", err);
   }
 
+  // ── From one of Nick's videos: into the CMF app too (runs alongside Telegram) ──
+  const toApp = isVideoLead(data)
+    ? sendVideoLead(videoLeadPayload(data, productLabel), { key: process.env.CMF_SITE_KEY, base: process.env.CMF_APP_URL })
+    : null;
+
   // ── 2. Telegram message with CLAIM button ──
   const chatId = TELEGRAM_GROUP_CHAT_ID || TELEGRAM_CHAT_ID;
 
@@ -386,10 +397,7 @@ export async function handler(event) {
   } catch (err) {
     console.error("Telegram send failed:", err);
   }
+  if (toApp) await toApp; // unawaited, Netlify would freeze it mid-request
 
-  return {
-    statusCode: 200,
-    headers: { "Access-Control-Allow-Origin": "*" },
-    body: JSON.stringify({ ok: true }),
-  };
-}
+  return reply(200, { ok: true });
+};

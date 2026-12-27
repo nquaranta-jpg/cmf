@@ -22,6 +22,9 @@ apollo.com publishes its Insights & News:
    News section (latest three items that are not guides, since guides have
    their own homepage section) within about 5 minutes. Also add the same item
    to `data/insights.json`, the fallback snapshot used if the sheet can't be read.
+   Then run `node scripts/build-static-insights.mjs`: it writes the snapshot into the static HTML of `/insights`
+   and the Insights & News section of `llms.txt`, so AI crawlers that don't run JavaScript see every article
+   (`tests/insights-static.test.ts` fails if they are out of sync; the Netlify build also runs it).
 
 Do NOT add posts from Nick's personal blog (nicholasquaranta.com). The blog stays
 separate from the CMF site.
@@ -30,6 +33,8 @@ separate from the CMF site.
 
 - Work on a branch and open a pull request; merging to `main` deploys to
   production on Netlify. Nick approves each merge.
+- GitHub runs the type check and tests on every pull request
+  (`.github/workflows/tests.yml`). Never merge while the Tests check is red.
 - Never state facts about licensing, carriers, compensation or programs that
   Nick has not confirmed. Nick is individually licensed in all 50 states.
 - No em dashes in outreach copy.
@@ -52,3 +57,12 @@ separate from the CMF site.
   sign a fresh RFC 3339 UTC timestamp with the matching private key (not stored in the repo; a new key pair can replace
   the file), POST `{domain, timestamp, signed_timestamp (hex)}` to `https://registry.modelcontextprotocol.io/v0/auth/http`,
   then POST `server.json` to `/v0/publish` with the returned token.
+
+## CMF Media (Dec 13 2026)
+
+- `/media`: Conrad Farinola interviews Chicago business owners on video. To add an interview, add one entry at the top of
+  `js/media-interviews.js` (the fields are explained there; YouTube and Vimeo play on the page, other links open in a new
+  tab) and run `npx vitest run tests/media.test.ts`. With the list empty the page shows "First interviews coming soon".
+- Interview requests go to `netlify/functions/media-request.mjs`: saved in the `media-requests` Netlify Blobs store, posted to
+  the Telegram group and emailed to Conrad. The page promises owners their details are only used to set up the interview, so
+  never send them to `lead.mjs`, the CMF app or any lead list.

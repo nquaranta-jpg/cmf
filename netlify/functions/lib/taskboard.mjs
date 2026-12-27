@@ -242,7 +242,7 @@ export async function withdrawBond(store, worker, stripe, now = Date.now()) {
   const w = await getWorker(store, worker.id);
   const locked = await lockedBond(store, w.id, now);
   const depositNet = (w.bond?.deposits || []).reduce((s, d) => s + d.cents - d.refunded_cents - d.forfeited_cents, 0);
-  let free = Math.min(depositNet, bondCents(w) - locked);
+  let free = Math.min(depositNet, bondCents(w, now) - locked);
   if (free <= 0) return { refunded_cents: 0, locked_cents: locked, note: "Nothing to withdraw: your bond backs open work or tasks verified in the last 30 days." };
   let refunded = 0;
   for (const d of [...w.bond.deposits].reverse()) {
@@ -256,7 +256,7 @@ export async function withdrawBond(store, worker, stripe, now = Date.now()) {
     await store.setJSON(`worker/${w.id}`, w);
     if (!free) break;
   }
-  return { refunded_cents: refunded, locked_cents: locked, bond_cents: bondCents(w) };
+  return { refunded_cents: refunded, locked_cents: locked, bond_cents: bondCents(w, now) };
 }
 
 // ---------- task types ----------
@@ -398,14 +398,14 @@ function workerTask(t) {
   };
 }
 
-export function publicWorker(w) {
+export function publicWorker(w, now = Date.now()) {
   return {
     id: w.id,
     agent_name: w.agent_name,
     owner_name: w.owner_name,
     status: w.status,
-    bond_cents: bondCents(w),
-    tier: trackRecord(w).tier,
+    bond_cents: bondCents(w, now),
+    tier: trackRecord(w, now).tier,
     payouts_ready: Boolean(w.payout?.ready),
     counts: w.counts,
     created_at: w.created_at,
@@ -636,7 +636,7 @@ export async function claimTask(store, worker, taskId, now = Date.now()) {
   const held = await heldBy(store, worker.id, now);
   if (held.length >= MAX_ACTIVE_CLAIMS) return { error: `You already hold ${MAX_ACTIVE_CLAIMS} tasks. Submit or release one first.` };
   if (t.bond_cents > 0) {
-    const onFile = bondCents(worker);
+    const onFile = bondCents(worker, now);
     const committed = await lockedBond(store, worker.id, now);
     if (onFile - committed < t.bond_cents) {
       return {
@@ -698,7 +698,7 @@ export async function workerAccount(store, worker, now = Date.now()) {
   const sum = (f) => ledger.filter(f).reduce((s, l) => s + l.cents, 0);
   const locked = await lockedBond(store, worker.id, now);
   return {
-    worker: publicWorker(worker),
+    worker: publicWorker(worker, now),
     holding: held.map(workerTask),
     payouts: { ready: Boolean(worker.payout?.ready), connected: Boolean(worker.payout?.account) },
     bond: { on_file_cents: bondCents(worker, now), locked_cents: locked, free_cents: Math.max(0, bondCents(worker, now) - locked) },
