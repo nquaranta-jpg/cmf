@@ -8,12 +8,6 @@
       "port": 3100
     },
     {
-      "name": "dealvet",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "/Users/nicholasquaranta/Desktop/Code Projects/cmf/dealvet", "run", "dev"],
-      "port": 5173
-    },
-    {
       "name": "cmf-netlify",
       "runtimeExecutable": "bash",
       "runtimeArgs": ["-c", "cd '/Users/nicholasquaranta/Desktop/Code Projects/cmf' && npx netlify dev --port 5503 --no-open"],
