@@ -33,6 +33,8 @@ separate from the CMF site.
 
 - Work on a branch and open a pull request; merging to `main` deploys to
   production on Netlify. Nick approves each merge.
+- GitHub runs the type check and tests on every pull request
+  (`.github/workflows/tests.yml`). Never merge while the Tests check is red.
 - Never state facts about licensing, carriers, compensation or programs that
   Nick has not confirmed. Nick is individually licensed in all 50 states.
 - No em dashes in outreach copy.
