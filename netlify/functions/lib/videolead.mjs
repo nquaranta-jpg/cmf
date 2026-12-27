@@ -1,5 +1,5 @@
 // Quote requests from Nick's videos (/nick, js/nick.js) also go into the CMF app as his lead, with the video noted.
-// Telegram and the website's own lead list get every lead either way, so a failure here is only logged.
+// Telegram and the website's own lead list get every lead either way. A lead the app missed is tried again (appretry.mjs).
 // Needs CMF_SITE_KEY (the same value in both Netlify sites); the app's side is POST /api/site-leads.
 
 /** True for a lead whose visit started at /nick. */
@@ -26,11 +26,19 @@ export function videoLeadPayload(d, productLabel) {
   };
 }
 
-/** Posts the lead to the app. True when it took it. Never throws. */
-export async function sendVideoLead(payload, { key, base, fetchImpl = fetch } = {}) {
+// Nothing reached the app when the request could not even connect.
+const NO_CONNECTION = new Set(["ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED"]);
+// Answers that come before the app saves anything: wrong key, not found, busy, switched off.
+const TURNED_AWAY = new Set([403, 404, 429, 503]);
+
+/** Posts a video lead or a website quote to the app. Never throws. Answers one of:
+ *  "taken"; "refused" (400: the app will always say no); "not-taken" (it surely saved nothing);
+ *  "unsure" (it may have saved it and the answer got lost). */
+export async function postLead(payload, { key, base, fetchImpl = fetch } = {}) {
+  const what = payload.channel ? "website quote" : "video lead";
   if (!key) {
-    console.error("video lead: CMF_SITE_KEY is not set");
-    return false;
+    console.error(`${what}: CMF_SITE_KEY is not set`);
+    return "not-taken";
   }
   const root = (base || "https://app.crownmerchantfinancial.com").replace(/\/+$/, "");
   try {
@@ -41,12 +49,15 @@ export async function sendVideoLead(payload, { key, base, fetchImpl = fetch } = 
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) {
-      console.error("video lead: the app answered", res.status);
-      return false;
+      console.error(`${what}: the app answered`, res.status);
+      return res.status === 400 ? "refused" : TURNED_AWAY.has(res.status) ? "not-taken" : "unsure";
     }
-    return true;
+    // The app says ok: false, having saved nothing, when it has no owner to give the lead to.
+    if ((await res.json())?.ok !== false) return "taken";
+    console.error(`${what}: the app did not take it`);
+    return "not-taken";
   } catch (err) {
-    console.error("video lead: app unreachable:", err?.name || err);
-    return false;
+    console.error(`${what}: app unreachable:`, err?.name || err);
+    return NO_CONNECTION.has(err?.cause?.code) ? "not-taken" : "unsure";
   }
 }
