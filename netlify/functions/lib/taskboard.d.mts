@@ -18,6 +18,8 @@ export interface Submission {
   decided_at?: number;
   decided_by?: "auto" | "event" | "admin";
   note?: string;
+  /** Set when CMF overturned a rejection; keeps the original verdict's note. */
+  overturned?: { at: number; previous_note?: string };
 }
 
 export interface AutoState {
@@ -193,6 +195,15 @@ export function decide(
   now?: number,
   by?: "auto" | "event" | "admin",
 ): Promise<{ task: Task; worker: Worker | null; ledger: LedgerEntry[] } | Err>;
+export function overturn(
+  store: TaskStore,
+  taskId: string,
+  submittedAt?: number,
+  note?: string,
+  now?: number,
+): Promise<{ task: Task; worker: Worker | null; ledger: LedgerEntry[] } | Err>;
+/** "yes" | "not_yet" | "no" from an agent's answer, or "" when it's none of those. */
+export function normalizeOperating(v: unknown): "yes" | "not_yet" | "no" | "";
 export function setAuto(store: TaskStore, taskId: string, patch: Partial<AutoState>, now?: number): Promise<Task | null>;
 export function pendingVerification(store: TaskStore, now?: number): Promise<Task[]>;
 export function dealFunded(store: TaskStore, taskId: string, now?: number): Promise<{ task: Task; worker: Worker | null; ledger: LedgerEntry[] } | Err>;

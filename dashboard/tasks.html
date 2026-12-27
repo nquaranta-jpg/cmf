@@ -224,9 +224,16 @@
 
     $("tasks").innerHTML = DATA.tasks.length ? "<table><tr><th>Task</th><th>Type</th><th>Status</th><th>Payout</th><th>Bond</th><th>Attempts</th><th>Holder</th><th></th></tr>" +
       DATA.tasks.map(function (t) {
-        var holder = t.claim ? workerName(t.claim.worker_id) + (t.status === "claimed" ? '<br><span class="muted">until ' + when(t.claim.expires_at) + "</span>" : "") : "";
+        var won = (t.submissions || []).find(function (s) { return s.decision === "verify"; });
+        var holder = t.claim ? workerName(t.claim.worker_id) + (t.status === "claimed" ? '<br><span class="muted">until ' + when(t.claim.expires_at) + "</span>" : "") : won ? workerName(won.worker_id) : "";
         var cancel = (t.status === "open" || t.status === "claimed") ? '<button class="btn ghost small" data-cancel="' + t.id + '">Cancel</button>' : "";
-        return "<tr><td>" + esc(t.title) + "<br><code>" + t.id + "</code></td><td>" + esc(t.type) + "</td><td>" + pill(t.status) + "</td><td>" + usd(t.payout_cents) +
+        var canOverturn = (t.status === "open" || t.status === "closed") && !won;
+        var misses = (t.submissions || []).filter(function (s) { return s.decision === "reject"; }).map(function (s) {
+          var answer = s.result && s.result.operating ? " answered <b>" + esc(s.result.operating) + "</b>" : "";
+          return '<div class="muted" style="margin-top:6px">Rejected: ' + esc(workerName(s.worker_id)) + answer + ", " + when(s.decided_at) + "<br>" + esc(s.note || "") +
+            (canOverturn ? '<br><button class="btn good small" data-overturn="' + t.id + '" data-at="' + s.at + '">Overturn and pay ' + usd(t.payout_cents) + "</button>" : "") + "</div>";
+        }).join("");
+        return "<tr><td>" + esc(t.title) + "<br><code>" + t.id + "</code>" + misses + "</td><td>" + esc(t.type) + "</td><td>" + pill(t.status) + "</td><td>" + usd(t.payout_cents) +
           "</td><td>" + (t.bond_cents ? usd(t.bond_cents) : "") + "</td><td>" + (t.status === "submitted" && t.auto ? '<span class="muted">' + esc(t.auto.state) + "</span><br>" : "") + t.attempts + "/" + t.max_attempts + "</td><td>" + holder + "</td><td>" + cancel + "</td></tr>";
       }).join("") + "</table>" : '<p class="muted">No tasks yet. Post one above.</p>';
 
@@ -299,6 +306,9 @@
       var note = prompt(d === "verify" ? "Note (optional): how you confirmed it. The payout goes out on the next automatic run." : d === "fraud" ? "What was fabricated? (forfeits the bond and pauses the worker)" : "Why it missed (optional)");
       if (note === null) return;
       act("decide", { task_id: b.dataset.id, decision: d, note: note });
+    } else if (b.dataset.overturn) {
+      var why = prompt("Overturn this rejection? The worker is owed the payout, sent on the next automatic run. Note (optional): why the answer was right."); if (why === null) return;
+      act("overturn", { task_id: b.dataset.overturn, submitted_at: Number(b.dataset.at), note: why });
     } else if (b.dataset.cancel) {
       act("cancel", { task_id: b.dataset.cancel }, "Cancel this task?");
     } else if (b.dataset.bond) {

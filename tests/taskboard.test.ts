@@ -9,6 +9,8 @@ import {
   releaseTask,
   submitResult,
   decide,
+  overturn,
+  normalizeOperating,
   setSurety,
   creditBondDeposit,
   withdrawBond,
@@ -212,6 +214,59 @@ describe("reject and attempts", () => {
     await submitResult(store, await fresh(b.w.id), t.id, { ...goodPhone, phone: "708-555-3301" }, T0);
     await decide(store, t.id, "reject", "wrong company", T0);
     expect((await getTask(store, t.id, T0))!.status).toBe("closed");
+  });
+});
+
+describe("overturning a wrong rejection", () => {
+  const bizTask = (over: Record<string, unknown> = {}) => ({
+    type: "business_check",
+    title: "Is Acme Hauling LLC still operating?",
+    input: { business_name: "Acme Hauling LLC", city: "El Paso", state: "TX" },
+    payout_cents: 100,
+    ...over,
+  });
+  const notYet = { operating: "not_yet", evidence_urls: ["https://example.com/dot/8476818"] };
+  const owed = () => [...store.data.keys()].filter((k) => k.startsWith("ledger/")).map((k) => JSON.parse(store.data.get(k)!));
+
+  it("verifies the chosen rejected answer, owes its worker the payout and fixes the counts", async () => {
+    const t = await post(bizTask() as any);
+    const a = await worker("A");
+    const b = await worker("B");
+    await claimTask(store, a.w, t.id, T0);
+    await submitResult(store, await fresh(a.w.id), t.id, { ...notYet, operating: "yes" }, T0);
+    await decide(store, t.id, "reject", "not strong enough", T0, "auto");
+    await claimTask(store, await fresh(b.w.id), t.id, T0 + 1000);
+    await submitResult(store, await fresh(b.w.id), t.id, notYet, T0 + 1000);
+    await decide(store, t.id, "reject", "no closure notice", T0 + 2000, "auto");
+    const bAt = (await getTask(store, t.id, T0))!.submissions[1].at;
+
+    const out = await overturn(store, t.id, bAt, "New entrant: authority pending", T0 + 3000);
+    expect(out).not.toHaveProperty("error");
+    const after = (await getTask(store, t.id, T0 + 3000))!;
+    expect(after.status).toBe("verified");
+    expect(after.submissions[1]).toMatchObject({ decision: "verify", decided_by: "admin", overturned: { previous_note: "no closure notice" } });
+    expect(after.submissions[0].decision).toBe("reject");
+    expect(after.history.at(-1)).toMatchObject({ event: "overturn", worker_id: b.w.id });
+    expect(owed()).toEqual([expect.objectContaining({ kind: "payout", worker_id: b.w.id, task_id: t.id, cents: 100, status: "owed" })]);
+    expect((await fresh(b.w.id)).counts).toMatchObject({ verified: 1, rejected: 0 });
+    expect((await fresh(a.w.id)).counts).toMatchObject({ verified: 0, rejected: 1 });
+
+    expect(await overturn(store, t.id, undefined, "", T0 + 4000)).toEqual({ error: expect.stringContaining("Task is verified") });
+    expect(owed()).toHaveLength(1);
+  });
+
+  it("defaults to the newest rejection and refuses tasks that are in play or have none", async () => {
+    const t = await post(bizTask() as any);
+    expect(await overturn(store, t.id, undefined, "", T0)).toEqual({ error: "No rejected submission to overturn" });
+    const a = await worker("A");
+    await claimTask(store, a.w, t.id, T0);
+    expect(await overturn(store, t.id, undefined, "", T0)).toEqual({ error: expect.stringContaining("Task is claimed") });
+    await submitResult(store, await fresh(a.w.id), t.id, notYet, T0);
+    await decide(store, t.id, "reject", "wrong", T0, "auto");
+    expect(await overturn(store, t.id, 12345, "", T0)).toEqual({ error: "No rejected submission to overturn" });
+    expect(await overturn(store, t.id, undefined, "", T0)).not.toHaveProperty("error");
+    expect((await getTask(store, t.id, T0))!.submissions[0].note).toBe("Rejection overturned by CMF");
+    expect(await overturn(store, "t_missing", undefined, "", T0)).toEqual({ error: "No such task" });
   });
 });
 
@@ -444,6 +499,11 @@ describe("prechecks", () => {
     for (const bad of ["555-0100", "312-555-0142", "911-555-1234", "012-345-6789", "222-222-2222", "abc"]) expect(normPhone(bad)).toBeNull();
   });
 
+  it("business checks take yes, not yet or no", () => {
+    expect(["yes", "No", "not_yet", "Not yet", "not-yet", "NOT YET"].map(normalizeOperating)).toEqual(["yes", "no", "not_yet", "not_yet", "not_yet", "not_yet"]);
+    expect(["maybe", "", null, "closed"].map(normalizeOperating)).toEqual(["", "", "", ""]);
+  });
+
   it("deal intros need consent", async () => {
     const t = await post({ type: "deal_intro", title: "Trucking capital intro", input: { desk: "trucking" }, payout_cents: 10000 } as any);
     const { w } = await worker();
@@ -585,6 +645,17 @@ describe("automatic verification", () => {
     expect(asked[0].pages[0].text).toContain("Great pancakes");
     expect(await verifySubmission(t, { fetchImpl, resolve: publicDns, judge: async () => ({ supports: true, confidence: 0.5, reason: "unclear" }) })).toMatchObject({ decision: "reject" });
     expect(await verifySubmission(t, { fetchImpl, resolve: publicDns, judge: null })).toMatchObject({ decision: "review" });
+  });
+
+  it("a not-yet-operating answer reaches the judge as not_yet", async () => {
+    const spec = { type: "business_check", title: "Enc Express operating?", input: { business_name: "Enc Express LLC", city: "El Paso", state: "TX" }, payout_cents: 100 };
+    const t = await submitted({ operating: "Not yet", evidence_urls: ["https://example.com/dot/8476818"] }, spec);
+    expect(t.submissions.at(-1)!.result.operating).toBe("not_yet");
+    const { fetchImpl } = web({ "https://example.com/dot/8476818": page("<p>ENC EXPRESS LLC USDOT 8476818 ACTIVE. Operating authority: NOT AUTHORIZED. Inspections: 0.</p>") });
+    const asked: any[] = [];
+    const judge = async (a: any) => { asked.push(a); return { supports: true, confidence: 0.9, reason: "New entrant record" }; };
+    expect(await verifySubmission(t, { fetchImpl, resolve: publicDns, judge })).toMatchObject({ decision: "verify" });
+    expect(asked[0].claim).toBe("not_yet");
   });
 
   it("the job verifies, pays, retries and gives up after 3 tries", async () => {
