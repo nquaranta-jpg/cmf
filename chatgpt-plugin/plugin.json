@@ -21,7 +21,7 @@
     "com.openai": {
       "interface": {
         "displayName": "Crown Merchant Financial",
-        "shortDescription": "Life insurance prices and applications",
+        "shortDescription": "Life insurance prices",
         "longDescription": "Get a quick estimate of what life insurance could cost, see monthly term life prices by insurance company, start a term life application you finish on your phone, or book a 20-minute video call with a licensed agent at Crown Merchant Financial, an independent life insurance agency.\n\nAsk things like \"What would a $500,000 20-year term policy cost for a 35-year-old in Illinois?\" or \"How much is final expense coverage for a 68-year-old in Georgia?\" You'll get a monthly price range for term life and final expense coverage. For term life you can also see monthly prices by insurance company from your age, sex, state, coverage amount and term length: a range from the top rating class to standard, and a range at nicotine rates. Whole life and indexed universal life (IUL) depend on how the policy is designed, so for those the plugin offers a consultation instead of a number.\n\nThe plugin never asks about your health or tobacco use, and no Social Security number or payment information is asked for in ChatGPT. Prices and estimates are not an offer of coverage; your actual premium depends on underwriting and approval by the insurance company.\n\nIf you ask to apply for term life, the plugin sends your name, date of birth, email, optional mobile number, home address and beneficiaries to Nya, Crown Merchant Financial's term life application, which emails you one link. You confirm it's you and finish the rest of the application privately on your phone. A licensed agent reviews every application.\n\nYou can also book a consultation at a time that suits you, after you agree to be contacted. There is no obligation.",
         "developerName": "Crown Merchant Financial LLC",
         "category": "Finance",
@@ -38,7 +38,6 @@
         "defaultPrompt": [
           "What would a $500,000 20-year term policy cost for a 35-year-old in Illinois?",
           "Show me term life prices for $500,000 of 20-year term for a 38-year-old woman in Illinois",
-          "How much is $15,000 of final expense coverage for a 68-year-old in Georgia?",
           "Book a call with a licensed agent to talk about life insurance"
         ],
         "brandColor": "#144AA5",

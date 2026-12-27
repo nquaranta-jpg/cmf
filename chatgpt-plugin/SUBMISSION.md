@@ -76,7 +76,7 @@ Bump from 1.0.0. Upload the rebuilt ZIP as a new version of the existing plugin,
 
 ## Listing
 - Display name: Crown Merchant Financial
-- Short description: Life insurance prices and applications
+- Short description: Life insurance prices (the dashboard allows 30 characters and three suggested prompts)
 - Developer: Crown Merchant Financial LLC
 - Website https://crownmerchantfinancial.com, support https://crownmerchantfinancial.com/connect,
   privacy https://crownmerchantfinancial.com/privacy, terms https://crownmerchantfinancial.com/terms
