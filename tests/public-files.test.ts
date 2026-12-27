@@ -10,7 +10,7 @@ const PUBLIC = new Set([
   // pages and their folders
   "index.html", "quote.html", "community.html", "gone.html", "privacy.html", "terms.html", "sms.html", "tasks.html", "thank-you.html",
   "vgli-calculator.html", "sba-life-insurance.html", "policy-review.html",
-  "agents", "card", "clients", "connect", "dashboard", "for", "insights", "investors", "launch", "media", "nick", "onboarding", "products", "research", "society",
+  "agents", "art-appraisals", "card", "clients", "connect", "dashboard", "for", "insights", "investors", "launch", "media", "nick", "onboarding", "products", "research", "society",
   // what the pages load, and files people are sent
   "css", "js", "images", "ads", "data", "conrad.jpg", "denise.jpg", "nick.jpg", "og-brand.jpg", "og-image.jpg", "apple-touch-icon.png",
   "favicon-16x16.png", "favicon-192.png", "favicon-32x32.png", "favicon.ico", "favicon.svg", "CMF-Veteran-Life-Insurance-Guide.pdf",
