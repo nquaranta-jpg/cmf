@@ -2,7 +2,7 @@
   publish = "."
   # Static site, no bundling. check-rates fails the deploy only if
   # RATES_VERIFIED=true while src/mcp/config/rates.json is incomplete.
-  command = "node scripts/check-rates.mjs && node scripts/build-search-index.mjs"
+  command = "node scripts/check-rates.mjs && node scripts/build-static-insights.mjs && node scripts/build-search-index.mjs"
 
 # MCP connector function (netlify/functions/mcp.ts) is TypeScript + ESM and
 # imports the MCP SDK, so it needs esbuild. Scoped to this one function so the
@@ -330,6 +330,11 @@
   status = 200
 
 [[redirects]]
+  from = "/insights/how-we-run-on-ai"
+  to = "/insights/how-we-run-on-ai.html"
+  status = 200
+
+[[redirects]]
   from = "/insights/insurance-is-the-last-moat"
   to = "/insights/insurance-is-the-last-moat.html"
   status = 200
@@ -337,6 +342,11 @@
 [[redirects]]
   from = "/insights/socialism-maxxing"
   to = "/insights/socialism-maxxing.html"
+  status = 200
+
+[[redirects]]
+  from = "/insights/tentacles"
+  to = "/insights/tentacles.html"
   status = 200
 
 [[redirects]]
@@ -363,6 +373,11 @@
 [[redirects]]
   from = "/research"
   to = "/research/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/research/farm-manure-energy-study"
+  to = "/research/farm-manure-energy-study.html"
   status = 200
 
 [[redirects]]
