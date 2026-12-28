@@ -3,7 +3,14 @@
   "mcpServers": {
     "crown-merchant-financial": {
       "type": "streamable-http",
-      "url": "https://crownmerchantfinancial.com/mcp"
+      "url": "https://crownmerchantfinancial.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
     }
   }
 }
