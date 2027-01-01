@@ -351,6 +351,11 @@
   status = 200
 
 [[redirects]]
+  from = "/insights/trust-as-a-service"
+  to = "/insights/trust-as-a-service.html"
+  status = 200
+
+[[redirects]]
   from = "/insights/tentacles"
   to = "/insights/tentacles.html"
   status = 200
