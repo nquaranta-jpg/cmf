@@ -39,6 +39,7 @@ Policies are issued by the insurance carrier, not by Crown Merchant Financial. E
 <!-- insights:static -->
 ## Insights & News
 
+- [Trust as a Service](https://crownmerchantfinancial.com/insights/trust-as-a-service): Anybody can build the product now. Trust is the hard part. Why small businesses hold something the giants have to pay billions for, and what CMF is building around it.
 - [Introducing Art Appraisals](https://crownmerchantfinancial.com/art-appraisals): Show us your painting, drawing, print, photograph or sculpture and find out what it's worth, in person in Chicago or by video. Written reports are available for insurance and for dividing an estate.
 - [Farm Manure Energy Study](https://crownmerchantfinancial.com/research/farm-manure-energy-study): CMF Research is collecting gas samples from hog farms' manure storage with a renewable energy company. One sample, no cost, and we follow your biosecurity rules.
 - [How We Run on AI](https://crownmerchantfinancial.com/insights/how-we-run-on-ai): No ad spend in months, and sales are up. How a small Chicago agency uses AI at every step of selling, and what we would tell another small business.

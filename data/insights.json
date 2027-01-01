@@ -2,6 +2,14 @@
   "_readme": "Fallback snapshot only. The live source is the Google Sheet 'CMF Website: Insights & News' (https://docs.google.com/spreadsheets/d/1oQ734CY_Grh1pPM08VTEqC0q6J6QCt5wOnBni60PiM0/edit), read by netlify/functions/insights.mjs. This file is shown only if the sheet can't be read. Keep it roughly in sync. Do not add posts from nicholasquaranta.com; the blog stays separate.",
   "items": [
     {
+      "type": "Insight",
+      "category": "Strategy",
+      "title": "Trust as a Service",
+      "summary": "Anybody can build the product now. Trust is the hard part. Why small businesses hold something the giants have to pay billions for, and what CMF is building around it.",
+      "url": "/insights/trust-as-a-service",
+      "date": "2027-01-01"
+    },
+    {
       "type": "Guide",
       "category": "Business Owners",
       "title": "Your SBA Lender Asked for Life Insurance",
